@@ -12,7 +12,8 @@ import { EffectComposer, Bloom, Vignette } from "@react-three/postprocessing";
 import * as THREE from "three";
 import { PerfumeBottle, type BottleConfig } from "./PerfumeBottle";
 
-function StudioRig() {
+/** Shared three-point studio lighting + procedural env — reused by HeroScene. */
+export function StudioRig() {
   return (
     <>
       <ambientLight intensity={0.25} />
@@ -98,7 +99,7 @@ export function BottleScene({
   return (
     <div className={className}>
       <Canvas
-        shadows
+        shadows={{ type: THREE.PCFShadowMap }} /* three removed the PCFSoft default */
         dpr={[1, 2]}
         camera={{ position: [0, 1.6, zoom], fov: 38 }}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}

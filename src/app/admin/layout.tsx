@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
-import { KMark } from "@/components/Brand";
+import { LogoMark } from "@/components/Brand";
 
 export const metadata = { title: "Admin" };
 
@@ -17,7 +17,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-10 md:flex-row">
       <aside className="h-fit w-full rounded-2xl border border-white/10 bg-[#0d0d0f] p-5 md:sticky md:top-28 md:w-56">
         <div className="flex items-center gap-2.5">
-          <KMark className="size-6" />
+          <LogoMark className="h-6 rounded" />
           <span className="text-[10px] font-bold tracking-[0.3em] text-white/50 uppercase">
             Backoffice
           </span>

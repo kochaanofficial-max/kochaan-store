@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { signOut } from "next-auth/react";
 import { Heart, Menu, Search, X } from "lucide-react";
-import { Wordmark } from "./Brand";
+import { LogoMark } from "./Brand";
 
 interface NavUser {
   name?: string | null;
@@ -29,7 +29,7 @@ export function Navbar({ user }: { user: NavUser | null }) {
       </p>
       <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5">
         <Link href="/" aria-label="KOCHAAN home">
-          <Wordmark />
+          <LogoMark />
         </Link>
 
         <div className="hidden items-center gap-8 md:flex">

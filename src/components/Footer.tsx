@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { Wordmark } from "./Brand";
+import { LogoFull } from "./Brand";
 
 export function Footer() {
   return (
     <footer className="border-t border-white/8 bg-[#08080a]">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-4">
         <div className="md:col-span-2">
-          <Wordmark />
+          <LogoFull className="w-28 rounded-xl" />
           <p className="mt-4 max-w-sm text-sm leading-6 text-white/45">
             Rare ouds, rose attars and signature extraits — hand-filled in numbered editions for
             those who wear ambition.

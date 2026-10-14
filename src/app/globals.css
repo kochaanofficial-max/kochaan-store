@@ -126,6 +126,34 @@ body {
   }
 }
 
+/* ── Homepage scroll-story extras ─────────────────────── */
+/* Infinite brand marquee (pure CSS, no JS). */
+.marquee-wrap {
+  animation: marquee-x 42s linear infinite;
+}
+@keyframes marquee-x {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* Bouncing scroll hint in the hero. Opacity is owned by the hero's scroll
+   handler (this animates transform only — keyframe opacity would override the
+   inline fade and multiply against it). */
+.scroll-hint {
+  animation: hint-bounce 1.9s ease-in-out infinite;
+}
+@keyframes hint-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-wrap,
+  .scroll-hint {
+    animation: none !important;
+  }
+}
+
 /* custom scrollbar */
 ::-webkit-scrollbar {
   width: 10px;
