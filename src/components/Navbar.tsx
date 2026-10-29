@@ -162,7 +162,7 @@ export function Navbar({
         </Link>
 
         {/* desktop menu */}
-        <div className="hidden items-center gap-7 xl:flex">
+        <div className="hidden min-w-0 items-center gap-5 xl:flex">
           {items.map((item) => (
             <div
               key={item.key}
@@ -173,7 +173,7 @@ export function Navbar({
               <Link
                 href={item.href}
                 onClick={() => setHover(null)}
-                className="group relative flex items-center gap-1.5 py-6 text-[12px] font-extrabold tracking-[0.14em] text-ink/80 uppercase transition-colors hover:text-gold"
+                className="group relative flex shrink-0 items-center gap-1.5 py-6 text-[12px] font-extrabold tracking-[0.14em] whitespace-nowrap text-ink/80 uppercase transition-colors hover:text-gold"
               >
                 {item.label}
                 {item.children && (

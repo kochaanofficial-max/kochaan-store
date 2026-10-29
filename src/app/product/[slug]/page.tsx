@@ -133,6 +133,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <div className="mt-8 flex items-center gap-4">
             <AddToCart
               product={JSON.parse(JSON.stringify(product))}
+              stock={product.stock}
               soldOut={product.stock === 0}
             />
             <WishlistButton

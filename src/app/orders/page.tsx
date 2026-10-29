@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { formatPrice } from "@/lib/money";
 import type { OrderStatus } from "@prisma/client";
@@ -49,6 +50,7 @@ export default function OrdersPage() {
   const [email, setEmail] = useState("");
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [busy, setBusy] = useState(false);
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const autoLoaded = useRef(false);
 
   useEffect(() => {
@@ -56,11 +58,18 @@ export default function OrdersPage() {
     autoLoaded.current = true;
     (async () => {
       try {
-        const res = await fetch("/api/orders");
-        const data = await res.json();
-        if (data.orders?.length) setOrders(data.orders);
+        // Signed-in customers always see their own orders — the email lookup
+        // below is the guest path. Without this split the form accepted an
+        // address and then silently ignored it, returning "No orders found".
+        const session = await fetch("/api/auth/session").then((r) => r.json());
+        const inSession = Boolean(session?.user?.email);
+        setSignedIn(inSession);
+        if (!inSession) return;
+
+        const data = await fetch("/api/orders").then((r) => r.json());
+        setOrders(Array.isArray(data?.orders) ? data.orders : []);
       } catch {
-        /* ignore */
+        setSignedIn(false);
       }
     })();
   }, []);
@@ -80,28 +89,39 @@ export default function OrdersPage() {
       <p className="eyebrow">Track</p>
       <h1 className="font-display mt-4 text-4xl font-semibold md:text-5xl">My Orders</h1>
       <p className="mt-3 text-sm text-muted">
-        Enter the email you used at checkout to track your orders.
+        {signedIn
+          ? "Every order placed on this account, newest first."
+          : "Enter the email you used at checkout to track your orders."}
       </p>
 
-      <form onSubmit={lookup} className="mt-8 flex max-w-md gap-2">
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="your@email.com"
-          className="field min-w-0 flex-1"
-        />
-        <button type="submit" disabled={busy} className="btn-gold shrink-0 px-7">
-          {busy ? "…" : "Find"}
-        </button>
-      </form>
+      {!signedIn && (
+        <form onSubmit={lookup} className="mt-8 flex max-w-md gap-2">
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="your@email.com"
+            className="field min-w-0 flex-1"
+          />
+          <button type="submit" disabled={busy} className="btn-gold shrink-0 px-7">
+            {busy ? "…" : "Find"}
+          </button>
+        </form>
+      )}
 
       {orders !== null && (
         <div className="mt-12 space-y-6">
           {orders.length === 0 && (
-            <p className="card p-9 text-center text-sm text-muted">
-              No orders found for that email.
-            </p>
+            <div className="card p-9 text-center">
+              <p className="text-sm text-muted">
+                {signedIn
+                  ? "No orders yet — your history will appear here after checkout."
+                  : "No orders found for that email."}
+              </p>
+              <Link href="/shop" className="btn-gold mt-6 inline-flex px-6 py-3 text-xs">
+                Browse the collection
+              </Link>
+            </div>
           )}
           {orders.map((o) => {
             const idx = statusIndex(o.status);

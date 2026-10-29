@@ -61,13 +61,16 @@ export async function POST(req: Request) {
 
   const lines = await readCart();
   const existing = lines.find((l) => l.productId === productId && l.engraving === engraving);
+  // Every path clamps to stock, including the first add — otherwise a fresh
+  // line could start above the available quantity and fail at checkout.
+  const capped = Math.max(1, Math.min(qty, product.stock || 99));
 
   if (existing && mode !== "set") {
     existing.qty = Math.min(existing.qty + qty, product.stock || 99);
   } else if (existing && mode === "set") {
-    existing.qty = qty;
+    existing.qty = capped;
   } else {
-    lines.push({ productId, qty, engraving });
+    lines.push({ productId, qty: capped, engraving });
   }
 
   await writeCart(lines);

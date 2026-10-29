@@ -2,12 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { PackageCheck } from "lucide-react";
 
-export function CheckConfirmation() {
-  const params = useSearchParams();
-  const orderNumber = params.get("order") ?? "";
+export function CheckConfirmation({ orderNumber }: { orderNumber: string }) {
   const [cleared, setCleared] = useState(false);
 
   useEffect(() => {

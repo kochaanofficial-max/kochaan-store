@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import type { OrderStatus } from "@prisma/client";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
+import { markOrderPaid } from "@/lib/fulfillment";
+import { sendOrderStatusUpdate } from "@/lib/email/send";
 
 async function isAdmin() {
   const session = await auth();
@@ -48,6 +50,19 @@ export async function PATCH(
     );
   }
 
+  // PENDING → PAID must go through markOrderPaid(): that is what decrements
+  // stock, counts the coupon redemption and sends exactly one confirmation.
+  // Doing a bare status update here silently lost all three.
+  if (order.status === "PENDING" && status === "PAID") {
+    const paid = await markOrderPaid(id);
+    if (note?.trim()) {
+      await prisma.orderEvent.create({
+        data: { orderId: id, status: "PAID", note: note.trim() },
+      });
+    }
+    return NextResponse.json({ ok: true, order: paid });
+  }
+
   const updated = await prisma.order.update({
     where: { id },
     data: {
@@ -55,6 +70,10 @@ export async function PATCH(
       timeline: { create: { status, note: note?.trim() || null } },
     },
   });
+
+  // Non-fatal: the customer hears about the new status, but an email hiccup
+  // must never block the backoffice action.
+  void sendOrderStatusUpdate(id, status);
 
   return NextResponse.json({ ok: true, order: updated });
 }

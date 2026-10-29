@@ -1,12 +1,19 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { signIn } from "next-auth/react";
+import { signIn, signOut } from "next-auth/react";
 import { toast } from "sonner";
-import { Lock, Mail, User as UserIcon } from "lucide-react";
+import { Heart, Lock, Mail, Package, ShieldCheck, Sparkles, User as UserIcon } from "lucide-react";
 
 type Mode = "signin" | "register";
+
+interface SessionUser {
+  name?: string | null;
+  email?: string | null;
+  role?: string | null;
+}
 
 export default function AccountPage() {
   const router = useRouter();
@@ -15,6 +22,11 @@ export default function AccountPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+
+  // undefined = still checking, null = signed out, object = signed in
+  const [user, setUser] = useState<SessionUser | null | undefined>(undefined);
+  const [orderCount, setOrderCount] = useState<number | null>(null);
+
   const callbackUrl = useRef("/");
 
   useEffect(() => {
@@ -25,6 +37,31 @@ export default function AccountPage() {
     if (raw && raw.startsWith("/") && !raw.startsWith("//") && !raw.startsWith("/\\")) {
       callbackUrl.current = raw;
     }
+  }, []);
+
+  // The navbar passes the session down from the layout, but this client page
+  // renders on its own — so ask NextAuth directly and show the dashboard when
+  // there is a session instead of a sign-in form the customer can't use.
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const res = await fetch("/api/auth/session");
+        const data = await res.json();
+        if (!alive) return;
+        const u = (data?.user ?? null) as SessionUser | null;
+        setUser(u?.email ? u : null);
+        if (u?.email) {
+          const orders = await fetch("/api/orders").then((r) => r.json());
+          if (alive) setOrderCount(Array.isArray(orders?.orders) ? orders.orders.length : 0);
+        }
+      } catch {
+        if (alive) setUser(null);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
   }, []);
 
   async function submit(e: React.FormEvent) {
@@ -64,6 +101,120 @@ export default function AccountPage() {
     }
   }
 
+  async function handleSignOut() {
+    await signOut({ callbackUrl: "/" });
+  }
+
+  // ── still checking the session
+  if (user === undefined) {
+    return (
+      <main className="mx-auto max-w-md px-5 py-20">
+        <p className="text-center text-sm text-muted">Checking your session…</p>
+      </main>
+    );
+  }
+
+  // ── signed in: dashboard
+  if (user) {
+    const isStaff = user.role === "STAFF" || user.role === "ADMIN";
+    const firstName = (user.name ?? user.email ?? "").split(" ")[0] || "there";
+
+    return (
+      <main className="mx-auto max-w-4xl px-5 py-16">
+        <p className="eyebrow">The Inner Circle</p>
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
+          <h1 className="font-display text-4xl font-semibold md:text-5xl">
+            Welcome back, <span className="text-gold-gradient">{firstName}</span>
+          </h1>
+          <button
+            type="button"
+            onClick={handleSignOut}
+            className="btn-outline px-5 py-2.5 text-xs"
+          >
+            Sign out
+          </button>
+        </div>
+        <div className="gold-rule mt-6 w-24" />
+
+        <div className="mt-10 grid gap-6 md:grid-cols-3">
+          <Link href="/orders" className="card card-hover group p-7">
+            <div className="flex items-center gap-3">
+              <Package className="size-5 text-gold" />
+              <p className="font-display text-xl font-semibold">Orders</p>
+            </div>
+            <p className="font-display mt-5 text-4xl font-semibold text-gold">
+              {orderCount === null ? "—" : orderCount}
+            </p>
+            <p className="mt-1 text-xs font-bold tracking-[0.18em] text-faint uppercase">
+              {orderCount === 1 ? "Order placed" : "Orders placed"}
+            </p>
+            <p className="mt-5 text-sm text-muted transition-colors group-hover:text-gold">
+              Track, review and reorder →
+            </p>
+          </Link>
+
+          <Link href="/wishlist" className="card card-hover p-7">
+            <div className="flex items-center gap-3">
+              <Heart className="size-5 text-gold" />
+              <p className="font-display text-xl font-semibold">Wishlist</p>
+            </div>
+            <p className="mt-5 text-sm leading-7 text-muted">
+              Everything you have saved, ready to move into your case.
+            </p>
+            <p className="mt-5 text-sm text-muted">Open your wishlist →</p>
+          </Link>
+
+          <Link href="/shop" className="card card-hover p-7">
+            <div className="flex items-center gap-3">
+              <Sparkles className="size-5 text-gold" />
+              <p className="font-display text-xl font-semibold">The Collection</p>
+            </div>
+            <p className="mt-5 text-sm leading-7 text-muted">
+              New arrivals, best sellers and the full atelier line-up.
+            </p>
+            <p className="mt-5 text-sm text-muted">Browse the collection →</p>
+          </Link>
+        </div>
+
+        <section className="card mt-8 p-7">
+          <p className="eyebrow">Profile</p>
+          <dl className="mt-5 space-y-4 text-sm">
+            <div className="flex flex-wrap justify-between gap-3 border-b border-line pb-4">
+              <dt className="text-muted">Name</dt>
+              <dd className="font-bold">{user.name || "—"}</dd>
+            </div>
+            <div className="flex flex-wrap justify-between gap-3 border-b border-line pb-4">
+              <dt className="text-muted">Email</dt>
+              <dd className="font-bold break-all">{user.email}</dd>
+            </div>
+            <div className="flex flex-wrap justify-between gap-3">
+              <dt className="text-muted">Membership</dt>
+              <dd className="font-bold text-gold">
+                {isStaff ? "Maison staff" : "Inner Circle member"}
+              </dd>
+            </div>
+          </dl>
+
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link href="/orders" className="btn-gold px-6 py-3 text-xs">
+              Order history
+            </Link>
+            <Link href="/wishlist" className="btn-outline px-6 py-3 text-xs">
+              Wishlist
+            </Link>
+            {isStaff && (
+              <Link href="/admin" className="btn-outline px-6 py-3 text-xs">
+                <ShieldCheck className="size-4" />
+                Admin
+              </Link>
+            )}
+          </div>
+        </section>
+      </main>
+    );
+  }
+
+  // ── signed out: auth forms
   return (
     <main className="mx-auto max-w-md px-5 py-20">
       <p className="eyebrow text-center">The Inner Circle</p>
