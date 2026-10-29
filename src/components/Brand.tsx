@@ -51,21 +51,19 @@ export function LogoMark({
   );
 }
 
-/** Full lockup (K mark + KOCHAAN wordmark) — always presented on a dark plate. */
-export function LogoFull({ className }: { className?: string }) {
+/**
+ * Full lockup (K mark + KOCHAAN wordmark) on its own transparency — no plate,
+ * so it reads on the ivory footer as cleanly as on obsidian.
+ */
+export function LogoFull({ className = "w-32" }: { className?: string }) {
   return (
-    <span
-      className={`relative block overflow-hidden rounded-[3px] bg-black ${className ?? ""}`}
-      aria-hidden="true"
-    >
-      <Image
-        src="/kochaan-logo.png"
-        alt="KOCHAAN"
-        width={1400}
-        height={933}
-        className="h-auto w-full"
-      />
-    </span>
+    <Image
+      src="/kochaan-nav.png"
+      alt="KOCHAAN"
+      width={720}
+      height={455}
+      className={`h-auto ${className}`}
+    />
   );
 }
 

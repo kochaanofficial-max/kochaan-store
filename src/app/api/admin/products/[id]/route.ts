@@ -26,6 +26,7 @@ export async function PATCH(
     data.priceCents = Math.floor(body.priceCents);
   if (typeof body.isActive === "boolean") data.isActive = body.isActive;
   if (typeof body.isFeatured === "boolean") data.isFeatured = body.isFeatured;
+  if (typeof body.isBestSeller === "boolean") data.isBestSeller = body.isBestSeller;
 
   if (Object.keys(data).length === 0) {
     return NextResponse.json({ ok: false, message: "Nothing to update" }, { status: 400 });

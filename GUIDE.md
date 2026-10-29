@@ -117,9 +117,17 @@ Keep the terminal visible: order confirmations and status emails are logged ther
    - `Mark paid` on a PENDING order → status PAID, **stock decreases**, one confirmation email is logged.
    - `Send to atelier` → `Mark shipped` → terminal logs `[email:dev] Order KCH-#### · In the atelier → …` (and “On its way”, “Delivered”).
    - `Details` shows the timeline; impossible jumps are rejected (409).
-3. **Products** tab — edit **price** or **stock** inline (toast “<name>: stock updated”), toggle **Live** (hides it from the storefront) and **Featured**. Reload: values persist.
-4. **Email preview** → renders the order email as the customer would receive it.
-5. Non-staff user visiting `/admin` → redirected to `/account?callbackUrl=/admin`.
+3. **Products** tab — edit **price** or **stock** inline (toast “<name>: stock updated”), toggle **Live** (hides it from the storefront), **Featured** and **Best** (homepage placement). Reload: values persist.
+4. **New product** (same tab) → the form opens:
+   - Fill **Name**, **Category** (Oud / Rose / Attar / Extrait), **Size**, **Price**, **Stock**, **Description**; photo is picked from the two supplied shots.
+   - **Sections** pills decide placement: *New Arrivals + Hero*, *Best Sellers*, and *Live in shop*.
+   - Submit → toast `“<name> created · /product/<slug>”`, the list refreshes.
+   - Then check the storefront: open `/product/<slug>` (breadcrumb shows the category), `/shop?category=<Category>` lists it, and the homepage shows it **only** in the sections you ticked.
+   - Re-submitting the same name is fine — slugs de-duplicate (`royal-rose-extrait-2`).
+5. **Email preview** → renders the order email as the customer would receive it.
+6. Non-staff user visiting `/admin` → redirected to `/account?callbackUrl=/admin`.
+
+> **Best Sellers shelf:** the first time a product is flagged *Best*, that shelf shows **only** staff-flagged products (flag up to 4). With nothing flagged it falls back to the price-ordered shelf.
 
 ## 10. Newsletter — footer, every page
 

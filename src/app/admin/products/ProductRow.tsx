@@ -15,6 +15,7 @@ interface AdminProduct {
   stock: number;
   isActive: boolean;
   isFeatured: boolean;
+  isBestSeller: boolean;
   imageKey: string | null;
   reviews: number;
   sold: number;
@@ -70,6 +71,11 @@ export function ProductRow({ product }: { product: AdminProduct }) {
             {product.isFeatured && (
               <span className="ml-2 rounded-full border border-gold/50 bg-gold-soft px-2 py-0.5 text-[10px] font-bold text-gold uppercase">
                 Featured
+              </span>
+            )}
+            {product.isBestSeller && (
+              <span className="ml-2 rounded-full border border-gold/50 bg-gold-soft px-2 py-0.5 text-[10px] font-bold text-gold uppercase">
+                Best seller
               </span>
             )}
           </p>
@@ -144,6 +150,18 @@ export function ProductRow({ product }: { product: AdminProduct }) {
           }`}
         >
           {product.isFeatured ? "Featured ✓" : "Feature"}
+        </button>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void save({ isBestSeller: !product.isBestSeller }, "best-seller")}
+          className={`rounded-full border px-4 py-1.5 text-xs font-bold transition-colors ${
+            product.isBestSeller
+              ? "border-gold/50 bg-gold-soft text-gold"
+              : "border-line bg-sunken text-muted"
+          }`}
+        >
+          {product.isBestSeller ? "Best ✓" : "Best"}
         </button>
 
         <span className="text-xs font-bold">{formatPrice(product.priceCents)}</span>

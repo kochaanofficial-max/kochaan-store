@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
 import { ProductRow } from "./ProductRow";
+import { NewProductForm } from "./NewProductForm";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,8 @@ export default async function AdminProductsPage() {
         </a>
       </div>
 
+      <NewProductForm />
+
       <div className="mt-8 space-y-4">
         {products.map((p) => (
           <ProductRow
@@ -41,6 +44,7 @@ export default async function AdminProductsPage() {
                 stock: p.stock,
                 isActive: p.isActive,
                 isFeatured: p.isFeatured,
+                isBestSeller: p.isBestSeller,
                 imageKey: p.imageKey,
                 reviews: p._count.reviews,
                 sold: p._count.orderLines,

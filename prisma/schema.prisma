@@ -62,8 +62,9 @@ model Product {
   priceCents  Int // store money in minor units — never floats
   compareAtCents Int?
   sizeMl      Int
-  isActive    Boolean  @default(true)
-  isFeatured  Boolean  @default(false)
+  isActive  Boolean  @default(true)
+  isFeatured Boolean @default(false) // hero + "New Arrivals" on the home page
+  isBestSeller Boolean @default(false) // "Best Sellers" on the home page
   stock       Int      @default(0)
   imageKey    String? // storage key / URL of the bottle photo
   notesTop    String?  // comma-separated

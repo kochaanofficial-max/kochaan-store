@@ -26,18 +26,29 @@ const MOVEMENTS = [
 ] as const;
 
 export default async function HomePage() {
-  const [featured, bestSellers] = await Promise.all([
+  const [featured, flaggedBest] = await Promise.all([
     prisma.product.findMany({
       where: { isFeatured: true, isActive: true },
       orderBy: { createdAt: "desc" },
       take: 8,
     }),
     prisma.product.findMany({
-      where: { isActive: true },
-      orderBy: { priceCents: "desc" },
+      where: { isActive: true, isBestSeller: true },
+      orderBy: { createdAt: "desc" },
       take: 4,
     }),
   ]);
+
+  // Staff pick the Best Sellers line-up in the backoffice; until anything is
+  // flagged, fall back to the previous price-ordered shelf.
+  const bestSellers =
+    flaggedBest.length > 0
+      ? flaggedBest
+      : await prisma.product.findMany({
+          where: { isActive: true },
+          orderBy: { priceCents: "desc" },
+          take: 4,
+        });
 
   const hero = featured[0] ?? bestSellers[0] ?? null;
 
