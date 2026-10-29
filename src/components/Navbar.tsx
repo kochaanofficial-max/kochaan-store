@@ -13,7 +13,7 @@ import {
   User,
   X,
 } from "lucide-react";
-import { LogoMark } from "./Brand";
+import { LogoLockup } from "./Brand";
 import { ThemeToggle } from "./ThemeToggle";
 
 interface NavUser {
@@ -150,15 +150,7 @@ export function Navbar({
           className="flex items-center gap-3"
           onClick={closeAll}
         >
-          <LogoMark className="h-11" />
-          <span className="hidden flex-col leading-none sm:flex">
-            <span className="font-display text-gold-gradient text-xl font-semibold tracking-[0.2em] uppercase">
-              Kochaan
-            </span>
-            <span className="mt-1 text-[8px] font-bold tracking-[0.34em] text-faint uppercase">
-              Shop Smart · Live Better
-            </span>
-          </span>
+          <LogoLockup className="h-14" />
         </Link>
 
         {/* desktop menu */}
