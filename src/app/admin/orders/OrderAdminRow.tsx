@@ -56,17 +56,17 @@ export function OrderAdminRow({ order }: { order: AdminOrder }) {
   }
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#0d0d0f] p-5">
+    <div className="card p-5">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
         <div className="min-w-40 flex-1">
           <p className="text-sm font-bold">{order.number}</p>
-          <p className="mt-0.5 text-xs text-white/40">
+          <p className="mt-0.5 text-xs text-muted">
             {order.email} · {new Date(order.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
             {order.carrier === "express" ? " · Express" : " · Standard"}
           </p>
         </div>
 
-        <div className="text-sm text-white/60">{formatPrice(order.totalCents)}</div>
+        <div className="text-sm">{formatPrice(order.totalCents)}</div>
 
         <StatusBadge status={order.status} />
 
@@ -74,7 +74,7 @@ export function OrderAdminRow({ order }: { order: AdminOrder }) {
           <button
             type="button"
             onClick={() => setOpen(!open)}
-            className="rounded-full border border-white/15 px-4 py-1.5 text-xs font-bold text-white/60 hover:border-white/30 hover:text-white"
+            className="rounded-full border border-line px-4 py-1.5 text-xs font-bold text-muted transition-colors hover:border-gold hover:text-gold"
           >
             {open ? "Hide" : "Details"}
           </button>
@@ -83,7 +83,7 @@ export function OrderAdminRow({ order }: { order: AdminOrder }) {
               type="button"
               disabled={busy}
               onClick={advance}
-              className="rounded-full bg-primary px-4 py-1.5 text-xs font-bold text-primary-foreground hover:brightness-110 disabled:opacity-60"
+              className="btn-gold rounded-full px-4 py-1.5 text-xs"
             >
               {busy ? "…" : next.label}
             </button>
@@ -92,14 +92,14 @@ export function OrderAdminRow({ order }: { order: AdminOrder }) {
       </div>
 
       {open && (
-        <div className="mt-5 grid gap-6 border-t border-white/10 pt-5 md:grid-cols-2">
+        <div className="mt-5 grid gap-6 border-t border-line pt-5 md:grid-cols-2">
           <div>
-            <p className="text-[10px] font-bold tracking-[0.2em] text-white/40 uppercase">Ship to</p>
-            <p className="mt-2 text-sm leading-6 text-white/65">{order.shipping}</p>
-            <p className="mt-4 text-[10px] font-bold tracking-[0.2em] text-white/40 uppercase">
+            <p className="eyebrow">Ship to</p>
+            <p className="mt-2 text-sm leading-7 text-muted">{order.shipping}</p>
+            <p className="eyebrow mt-4">
               Items
             </p>
-            <ul className="mt-2 space-y-1.5 text-sm text-white/70">
+            <ul className="mt-2 space-y-1.5 text-sm text-muted">
               {order.lines.map((l) => (
                 <li key={l.id}>
                   {l.qty} × {l.name}
@@ -108,15 +108,15 @@ export function OrderAdminRow({ order }: { order: AdminOrder }) {
             </ul>
           </div>
           <div>
-            <p className="text-[10px] font-bold tracking-[0.2em] text-white/40 uppercase">Timeline</p>
+            <p className="eyebrow">Timeline</p>
             <ol className="mt-3 space-y-3">
               {order.timeline.map((t, i) => (
                 <li key={i} className="flex items-start gap-3 text-sm">
-                  <span className="mt-1 size-2 shrink-0 rounded-full bg-primary" />
+                  <span className="mt-1 size-2 shrink-0 rounded-full bg-gold" />
                   <div>
-                    <p className="font-semibold text-white/85">
+                    <p className="font-semibold">
                       {t.status}
-                      <span className="ml-2 text-xs font-normal text-white/35">
+                      <span className="ml-2 text-xs font-normal text-faint">
                         {new Date(t.at).toLocaleString("en-US", {
                           month: "short",
                           day: "numeric",
@@ -125,7 +125,7 @@ export function OrderAdminRow({ order }: { order: AdminOrder }) {
                         })}
                       </span>
                     </p>
-                    {t.note && <p className="text-xs text-white/45">{t.note}</p>}
+                    {t.note && <p className="text-xs text-muted">{t.note}</p>}
                   </div>
                 </li>
               ))}

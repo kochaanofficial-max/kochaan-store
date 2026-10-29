@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
 import { formatPrice } from "@/lib/money";
 import { WishlistButton } from "@/components/WishlistButton";
+import { ProductCard } from "@/components/ProductCard";
 
 export const metadata = { title: "Your Wishlist" };
 
@@ -20,71 +21,48 @@ export default async function WishlistPage() {
 
   return (
     <main className="mx-auto max-w-7xl px-5 py-16">
-      <h1 className="font-display text-4xl font-semibold md:text-5xl">
-        Your <span className="text-gradient">Wishlist</span>
+      <p className="eyebrow">Saved</p>
+      <h1 className="font-display mt-4 text-4xl font-semibold md:text-5xl">
+        Your <span className="text-gold-gradient">Wishlist</span>
       </h1>
-      <p className="mt-3 text-sm text-white/45">
+      <p className="mt-3 text-sm text-muted">
         {items.length} saved composition{items.length === 1 ? "" : "s"}
       </p>
 
       {items.length === 0 ? (
-        <div className="mt-16 rounded-2xl border border-white/10 bg-[#0d0d0f] p-12 text-center">
-          <p className="text-sm text-white/55">
-            Nothing saved yet. Tap the ♡ on any fragrance to keep it here.
+        <div className="card mt-14 p-14 text-center">
+          <p className="text-sm text-muted">
+            Nothing saved yet. Tap the heart on any fragrance to keep it here.
           </p>
-          <Link
-            href="/shop"
-            className="mt-6 inline-block rounded-full bg-primary px-8 py-3 text-sm font-bold text-primary-foreground transition-transform hover:scale-[1.02]"
-          >
+          <Link href="/shop" className="btn-gold mt-7">
             Browse the collection
           </Link>
         </div>
       ) : (
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {items.map((p) => (
-            <div
-              key={p.id}
-              className="card-lift group rounded-2xl border border-white/10 bg-[#0d0d0f] p-6"
-            >
-              <div className="flex h-48 items-center justify-center rounded-xl bg-gradient-to-b from-white/6 to-transparent">
-                <div
-                  className="h-36 w-14 rounded-b-md rounded-t-sm border border-white/15"
-                  style={{ background: "linear-gradient(160deg,#1c1c1f,#0a0a0b)" }}
-                >
-                  <div className="mx-auto mt-20 h-11 w-6 rounded-b-sm" style={{ background: "#d96a2a" }} />
-                </div>
-              </div>
-              <div className="mt-5 flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-[10px] font-bold tracking-[0.25em] text-white/35 uppercase">
-                    {p.category} · {p.sizeMl} ml
-                  </p>
-                  <Link
-                    href={`/product/${p.slug}`}
-                    className="font-display mt-1 text-xl font-semibold hover:text-primary"
-                  >
-                    {p.name}
-                  </Link>
-                  <p className="text-xs text-white/45">{p.subtitle}</p>
-                </div>
-                <WishlistButton productId={p.id} initialSaved signedIn className="shrink-0" />
-              </div>
-              <div className="mt-4 flex items-center justify-between">
-                <p className="text-sm font-bold text-primary">{formatPrice(p.priceCents)}</p>
-                {p.stock === 0 ? (
-                  <span className="text-[11px] font-bold text-red-400">Sold out</span>
-                ) : (
-                  <Link
-                    href={`/product/${p.slug}`}
-                    className="rounded-full border border-white/15 px-4 py-1.5 text-[11px] font-bold text-white/70 transition-colors hover:border-primary/60 hover:text-primary"
-                  >
-                    View
-                  </Link>
-                )}
+            <div key={p.id} className="relative">
+              <ProductCard product={p} />
+              <div className="absolute top-4 right-4 z-20">
+                <WishlistButton
+                  productId={p.id}
+                  initialSaved
+                  signedIn
+                  className="size-9 bg-card backdrop-blur"
+                />
               </div>
             </div>
           ))}
         </div>
+      )}
+
+      {items.length > 0 && (
+        <p className="mt-8 text-xs text-faint">
+          Total value ·{" "}
+          <span className="font-bold text-gold">
+            {formatPrice(items.reduce((s, p) => s + p.priceCents, 0))}
+          </span>
+        </p>
       )}
     </main>
   );

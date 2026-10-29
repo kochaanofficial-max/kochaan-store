@@ -27,7 +27,7 @@ export function orderConfirmationHtml(d: ConfirmationData): string {
     <tr>
       <td style="padding:14px 0;border-bottom:1px solid rgba(255,255,255,.07)">
         <div style="color:#f3ede6;font-weight:600;font-size:14px">${esc(l.name)}</div>
-        ${l.engraving ? `<div style="color:#ea6e30;font-size:12px;margin-top:3px">Engraved: “${esc(l.engraving)}”</div>` : ""}
+        ${l.engraving ? `<div style="color:#d9b45c;font-size:12px;margin-top:3px">Engraved: “${esc(l.engraving)}”</div>` : ""}
         <div style="color:#8a8a8f;font-size:12px;margin-top:3px">Qty ${l.qty} · ${formatPrice(l.unitPriceCents)} each</div>
       </td>
       <td style="padding:14px 0;text-align:right;color:#f3ede6;font-weight:600;font-size:14px;vertical-align:top">
@@ -37,8 +37,8 @@ export function orderConfirmationHtml(d: ConfirmationData): string {
 
   const sumRow = (label: string, value: string, opts?: { accent?: boolean; strong?: boolean }) => `
     <tr>
-      <td style="padding:6px 0;color:${opts?.accent ? "#ea6e30" : "#8a8a8f"};font-size:13px${opts?.strong ? ";font-weight:700" : ""}">${label}</td>
-      <td style="padding:6px 0;text-align:right;color:${opts?.accent ? "#ea6e30" : "#f3ede6"};font-size:13px${opts?.strong ? ";font-weight:700" : ""}">${value}</td>
+      <td style="padding:6px 0;color:${opts?.accent ? "#d9b45c" : "#8a8a8f"};font-size:13px${opts?.strong ? ";font-weight:700" : ""}">${label}</td>
+      <td style="padding:6px 0;text-align:right;color:${opts?.accent ? "#d9b45c" : "#f3ede6"};font-size:13px${opts?.strong ? ";font-weight:700" : ""}">${value}</td>
     </tr>`;
 
   return `<!doctype html>
@@ -48,12 +48,12 @@ export function orderConfirmationHtml(d: ConfirmationData): string {
     <tr><td align="center">
       <table role="presentation" width="100%" style="max-width:520px;background:#0d0d0f;border:1px solid rgba(255,255,255,.1);border-radius:16px" cellpadding="0" cellspacing="0">
         <tr><td style="padding:32px">
-          <div style="font-size:22px;font-weight:800;letter-spacing:.12em;color:#f3ede6">KOCH<span style="color:#ea6e30">AAN</span></div>
+          <div style="font-size:22px;font-weight:800;letter-spacing:.12em;color:#f3ede6">KOCH<span style="color:#d9b45c">AAN</span></div>
           <div style="color:#6b6b70;font-size:12px;letter-spacing:.18em;margin-top:4px">SHOP SMART · LIVE BETTER</div>
 
           <h1 style="color:#f3ede6;font-size:19px;font-weight:700;margin:28px 0 4px">Thank you, ${esc(d.shippingName.split(" ")[0])}.</h1>
           <p style="color:#8a8a8f;font-size:14px;line-height:1.5;margin:0 0 6px">Your order is confirmed and reserved. We'll notify you the moment it leaves the atelier.</p>
-          <p style="color:#ea6e30;font-size:13px;font-weight:600;margin:0 0 4px">Order ${esc(d.orderNumber)}</p>
+          <p style="color:#d9b45c;font-size:13px;font-weight:600;margin:0 0 4px">Order ${esc(d.orderNumber)}</p>
           <p style="color:#6b6b70;font-size:12px;margin:0">A confirmation was sent to ${esc(d.email)}</p>
 
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:22px">

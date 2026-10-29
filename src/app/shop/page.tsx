@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
-import { formatPrice } from "@/lib/money";
+import { ProductCard } from "@/components/ProductCard";
 
 const CATEGORIES = ["All", "Oud", "Rose", "Attar", "Extrait"] as const;
 
@@ -15,11 +15,15 @@ export default async function ShopPage({
 
   const where = category !== "All" ? { category } : {};
   const orderBy =
-    sort === "price-asc"
-      ? { priceCents: "asc" as const }
-      : sort === "price-desc"
-        ? { priceCents: "desc" as const }
-        : { isFeatured: "desc" as const };
+    sort === "new"
+      ? { createdAt: "desc" as const }
+      : sort === "best"
+        ? [{ isFeatured: "desc" as const }, { priceCents: "desc" as const }]
+        : sort === "price-asc"
+          ? { priceCents: "asc" as const }
+          : sort === "price-desc"
+            ? { priceCents: "desc" as const }
+            : { isFeatured: "desc" as const };
 
   const products = await prisma.product.findMany({
     where: { isActive: true, ...where },
@@ -28,10 +32,17 @@ export default async function ShopPage({
 
   return (
     <main className="mx-auto max-w-7xl px-5 py-16">
-      <h1 className="font-display text-4xl font-semibold md:text-5xl">
-        The <span className="text-gradient">Collection</span>
+      <p className="eyebrow">The Collection</p>
+      <h1 className="font-display mt-4 text-4xl font-semibold md:text-5xl">
+        {category === "All" ? (
+          <>
+            All <span className="text-gold-gradient">Fragrances</span>
+          </>
+        ) : (
+          <span className="text-gold-gradient">{category}</span>
+        )}
       </h1>
-      <p className="mt-3 text-sm text-white/45">
+      <p className="mt-3 text-sm text-muted">
         {products.length} composition{products.length === 1 ? "" : "s"}
       </p>
 
@@ -45,9 +56,11 @@ export default async function ShopPage({
             {c}
           </Link>
         ))}
-        <span className="mx-2 h-5 w-px bg-white/10" />
+        <span className="mx-2 h-5 w-px bg-line" />
         {[
           { k: "featured", label: "Featured" },
+          { k: "new", label: "New" },
+          { k: "best", label: "Best" },
           { k: "price-asc", label: "Price ↑" },
           { k: "price-desc", label: "Price ↓" },
         ].map((s) => (
@@ -61,39 +74,22 @@ export default async function ShopPage({
         ))}
       </div>
 
-      <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {products.map((p) => (
-          <Link
-            key={p.id}
-            href={`/product/${p.slug}`}
-            className="card-lift group rounded-2xl border border-white/10 bg-[#0d0d0f] p-6"
-          >
-            <div className="flex h-48 items-center justify-center rounded-xl bg-gradient-to-b from-white/6 to-transparent">
-              <div
-                className="h-36 w-14 rounded-b-md rounded-t-sm border border-white/15"
-                style={{ background: "linear-gradient(160deg,#1c1c1f,#0a0a0b)" }}
-              >
-                <div className="mx-auto mt-20 h-11 w-6 rounded-b-sm" style={{ background: "#d96a2a" }} />
-              </div>
-            </div>
-            <div className="mt-5 flex items-start justify-between gap-3">
-              <div>
-                <p className="text-[10px] font-bold tracking-[0.25em] text-white/35 uppercase">
-                  {p.category} · {p.sizeMl} ml
-                </p>
-                <h3 className="font-display mt-1 text-xl font-semibold">{p.name}</h3>
-                <p className="text-xs text-white/45">{p.subtitle}</p>
-              </div>
-              <p className="text-sm font-bold whitespace-nowrap text-primary">
-                {formatPrice(p.priceCents)}
-              </p>
-            </div>
-            {p.stock <= 5 && p.stock > 0 && (
-              <p className="mt-3 text-[11px] font-bold text-gold">Only {p.stock} left</p>
-            )}
+      {products.length === 0 ? (
+        <div className="card mt-12 p-16 text-center">
+          <p className="text-sm text-muted">
+            Nothing in this family yet — try another category.
+          </p>
+          <Link href="/shop" className="btn-gold mt-6">
+            View all fragrances
           </Link>
-        ))}
-      </div>
+        </div>
+      ) : (
+        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {products.map((p) => (
+            <ProductCard key={p.id} product={p} />
+          ))}
+        </div>
+      )}
     </main>
   );
 }
@@ -102,7 +98,7 @@ function cnChip(active: boolean) {
   return [
     "rounded-full border px-4 py-1.5 text-xs font-bold transition-colors",
     active
-      ? "border-primary bg-primary/15 text-primary"
-      : "border-white/12 text-white/55 hover:border-white/30 hover:text-white",
+      ? "border-gold bg-gold-soft text-gold"
+      : "border-line text-muted hover:border-gold hover:text-gold",
   ].join(" ");
 }

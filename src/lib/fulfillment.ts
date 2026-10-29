@@ -19,6 +19,11 @@ export async function nextOrderNumber(): Promise<string> {
 
 /** Flips an order to PAID (idempotent) + decrements stock + records the timeline event. */
 export async function markOrderPaid(orderId: string, paymentIntentId?: string) {
+  // Only true when THIS call actually flipped PENDING → PAID. Webhook retries,
+  // a double-click on the mock pay button, or a duplicate event all re-enter
+  // this function and must not send a second confirmation email.
+  let transitioned = false;
+
   const paid = await prisma.$transaction(async (tx) => {
     const order = await tx.order.findUnique({
       where: { id: orderId },
@@ -26,6 +31,7 @@ export async function markOrderPaid(orderId: string, paymentIntentId?: string) {
     });
     if (!order) throw new Error(`Order ${orderId} not found`);
     if (order.status !== "PENDING") return order; // already processed — webhook retries are fine
+    transitioned = true;
 
     // decrement stock
     for (const line of order.lines) {
@@ -53,10 +59,10 @@ export async function markOrderPaid(orderId: string, paymentIntentId?: string) {
     });
   });
 
-  // Fire-and-forget the confirmation email only after the transaction commits.
-  // Not awaited: sendOrderConfirmation is itself non-fatal, so an email hiccup
-  // can't roll back or block the payment that was just recorded. Guarded so a
-  // duplicate webhook/retry (order already non-PENDING) doesn't re-send.
-  if (paid.status === "PAID") void sendOrderConfirmation(orderId);
+  // Fire-and-forget the confirmation email only after the transaction commits
+  // and only when we were the call that flipped the status. Not awaited:
+  // sendOrderConfirmation is itself non-fatal, so an email hiccup can't roll
+  // back or block the payment that was just recorded.
+  if (transitioned) void sendOrderConfirmation(orderId);
   return paid;
 }

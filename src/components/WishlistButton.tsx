@@ -48,9 +48,9 @@ export function WishlistButton({
       aria-pressed={saved}
       disabled={busy}
       onClick={onClick}
-      className={`rounded-full border border-white/12 p-2.5 text-white/60 transition-colors hover:border-primary/60 hover:text-primary ${className}`}
+      className={`flex size-11 items-center justify-center rounded-full border border-line text-muted transition-colors hover:border-gold hover:text-gold ${className}`}
     >
-      <Heart className={`size-5 ${saved ? "fill-primary text-primary" : ""}`} />
+      <Heart className={`size-5 ${saved ? "fill-gold text-gold" : ""}`} />
     </button>
   );
 }

@@ -13,14 +13,15 @@ export default async function AdminProductsPage() {
     <div>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-3xl font-semibold md:text-4xl">Products</h1>
-          <p className="mt-1.5 text-sm text-white/40">
+          <p className="eyebrow">Backoffice</p>
+          <h1 className="font-display mt-3 text-3xl font-semibold md:text-4xl">Products</h1>
+          <p className="mt-1.5 text-sm text-muted">
             {products.length} compositions · edit price, stock and visibility inline
           </p>
         </div>
         <a
           href="/shop"
-          className="rounded-full border border-white/15 px-5 py-2 text-xs font-bold text-white/70 hover:border-primary/60 hover:text-primary"
+          className="btn-outline px-5 py-2.5 text-xs"
         >
           View storefront →
         </a>
@@ -40,6 +41,7 @@ export default async function AdminProductsPage() {
                 stock: p.stock,
                 isActive: p.isActive,
                 isFeatured: p.isFeatured,
+                imageKey: p.imageKey,
                 reviews: p._count.reviews,
                 sold: p._count.orderLines,
               }),

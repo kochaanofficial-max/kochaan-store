@@ -1,6 +1,15 @@
 import { PrismaClient } from "@prisma/client";
+import bcrypt from "bcryptjs";
 
+/**
+ * Idempotent, FK-safe seed: everything is upserted rather than deleted, so
+ * re-running it never breaks against orders/reviews that already reference
+ * products or coupons. Safe on both the local sqlite client and production.
+ */
 const prisma = new PrismaClient();
+
+const CREAM = "/products/kochaan-cream.jpg";
+const BLACK = "/products/kochaan-black.jpg";
 
 const products = [
   {
@@ -15,6 +24,7 @@ const products = [
     sizeMl: 100,
     stock: 14,
     isFeatured: true,
+    imageKey: BLACK,
     notesTop: "Saffron, Birch Tar, Pink Pepper",
     notesHeart: "Damask Rose, Papyrus",
     notesBase: "Laotian Oud, Amber, Leather, Vanilla",
@@ -32,6 +42,7 @@ const products = [
     sizeMl: 100,
     stock: 6,
     isFeatured: true,
+    imageKey: BLACK,
     notesTop: "Dark Honey, Nutmeg",
     notesHeart: "Cambodian Oud, Cedarwood",
     notesBase: "Civet, Ambergris, Sandalwood",
@@ -49,6 +60,7 @@ const products = [
     sizeMl: 50,
     stock: 20,
     isFeatured: true,
+    imageKey: CREAM,
     notesTop: "Taif Rose, Saffron",
     notesHeart: "Rose Absolute",
     notesBase: "Oud Chips, Musk",
@@ -66,6 +78,7 @@ const products = [
     sizeMl: 100,
     stock: 11,
     isFeatured: true,
+    imageKey: CREAM,
     notesTop: "Smoked Papyrus, Bergamot",
     notesHeart: "Amber Resin, Tonka",
     notesBase: "Madagascan Vanilla, Benzoin",
@@ -86,17 +99,27 @@ const coupons = [
   { code: "EID20", percentOff: 20, minSubtotalCents: 20000 },
 ];
 
-await prisma.review.deleteMany();
-await prisma.product.deleteMany();
-await prisma.coupon.deleteMany();
+const adminEmail = (process.env.ADMIN_EMAIL ?? "kochaan.admin@example.com").toLowerCase();
+const adminPassword = process.env.ADMIN_PASSWORD ?? "KochaanAdmin!2025";
 
-await prisma.product.createMany({ data: products });
-await prisma.coupon.createMany({ data: coupons });
+// ── products (upsert keeps reviews / order lines intact)
+for (const p of products) {
+  await prisma.product.upsert({
+    where: { slug: p.slug },
+    update: { ...p },
+    create: { ...p },
+  });
+}
+console.log(`Upserted ${products.length} products (imageKey wired).`);
 
 const bySlug = Object.fromEntries(
   (await prisma.product.findMany({ select: { id: true, slug: true } })).map((p) => [p.slug, p.id]),
 );
 
+// ── demo reviews: replace only the anonymous seeded ones, never user reviews
+await prisma.review.deleteMany({
+  where: { productId: { in: Object.values(bySlug) }, userId: null },
+});
 await prisma.review.createMany({
   data: reviews.map((r) => ({
     productId: bySlug[r.slug],
@@ -107,6 +130,29 @@ await prisma.review.createMany({
   })),
 });
 
+// ── coupons (upsert so existing orders keep their relation)
+for (const c of coupons) {
+  await prisma.coupon.upsert({
+    where: { code: c.code },
+    update: { percentOff: c.percentOff, minSubtotalCents: c.minSubtotalCents },
+    create: { ...c, isActive: true },
+  });
+}
+
+// ── staff account for /admin
+const passwordHash = await bcrypt.hash(adminPassword, 12);
+const admin = await prisma.user.upsert({
+  where: { email: adminEmail },
+  update: { role: "ADMIN" },
+  create: { email: adminEmail, name: "KOCHAAN Admin", role: "ADMIN", passwordHash },
+});
+if (!admin.passwordHash) {
+  await prisma.user.update({ where: { id: admin.id }, data: { passwordHash } });
+}
+
 console.log(
-  `Seeded ${products.length} products, ${reviews.length} reviews, ${coupons.length} coupons.`,
+  `Seeded ${products.length} products, ${reviews.length} reviews, ${coupons.length} coupons.\n` +
+    `Admin: ${adminEmail} (password: ${process.env.ADMIN_PASSWORD ? "from ADMIN_PASSWORD" : adminPassword})`,
 );
+
+await prisma.$disconnect();

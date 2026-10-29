@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { toast } from "sonner";
@@ -15,6 +15,17 @@ export default function AccountPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const callbackUrl = useRef("/");
+
+  useEffect(() => {
+    // Deep-link target, e.g. /account?callbackUrl=/admin set by requireStaff().
+    const raw = new URLSearchParams(window.location.search).get("callbackUrl");
+    // Only same-origin paths: reject absolute URLs, protocol-relative "//…"
+    // and backslash tricks, so a crafted link can't bounce to another site.
+    if (raw && raw.startsWith("/") && !raw.startsWith("//") && !raw.startsWith("/\\")) {
+      callbackUrl.current = raw;
+    }
+  }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -46,7 +57,7 @@ export default function AccountPage() {
       }
 
       toast.success(mode === "signin" ? "Welcome back." : "Welcome to the maison.");
-      router.push("/");
+      router.push(callbackUrl.current);
       router.refresh();
     } finally {
       setBusy(false);
@@ -55,25 +66,23 @@ export default function AccountPage() {
 
   return (
     <main className="mx-auto max-w-md px-5 py-20">
-      <p className="text-center text-[10px] font-bold tracking-[0.4em] text-primary uppercase">
-        The Inner Circle
-      </p>
-      <h1 className="font-display mt-4 text-center text-4xl font-semibold">
+      <p className="eyebrow text-center">The Inner Circle</p>
+      <h1 className="font-display mt-5 text-4xl font-semibold text-center">
         {mode === "signin" ? "Sign in" : "Create account"}
       </h1>
-      <p className="mt-3 text-center text-sm text-white/45">
+      <div className="gold-rule mx-auto mt-6 w-24" />
+      <p className="mt-5 text-center text-sm text-muted">
         Sync your case, wishlist and orders across devices.
       </p>
 
-      {/* mode switch */}
-      <div className="mt-8 flex rounded-full border border-white/12 p-1">
+      <div className="mt-9 flex rounded-full border border-line p-1">
         {(["signin", "register"] as Mode[]).map((m) => (
           <button
             key={m}
             type="button"
             onClick={() => setMode(m)}
             className={`flex-1 rounded-full py-2.5 text-xs font-bold transition-colors ${
-              mode === m ? "bg-primary text-primary-foreground" : "text-white/50 hover:text-white"
+              mode === m ? "bg-gold text-gold-fg" : "text-muted hover:text-ink"
             }`}
           >
             {m === "signin" ? "Sign In" : "Create Account"}
@@ -84,44 +93,38 @@ export default function AccountPage() {
       <form onSubmit={submit} className="mt-8 space-y-4">
         {mode === "register" && (
           <label className="block">
-            <span className="text-[10px] font-bold tracking-[0.25em] text-white/40 uppercase">
-              Name
-            </span>
-            <div className="mt-2 flex items-center rounded-lg border border-white/12 bg-white/4 focus-within:border-primary/50">
-              <UserIcon className="ml-3.5 size-4 text-white/30" />
+            <span className="eyebrow">Name</span>
+            <div className="field mt-2 flex items-center gap-3 !py-0">
+              <UserIcon className="size-4 shrink-0 text-faint" />
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Ayesha Khan"
-                className="w-full bg-transparent px-3 py-3 text-sm outline-none placeholder:text-white/25"
+                className="w-full bg-transparent py-3 text-sm outline-none placeholder:text-faint"
               />
             </div>
           </label>
         )}
 
         <label className="block">
-          <span className="text-[10px] font-bold tracking-[0.25em] text-white/40 uppercase">
-            Email
-          </span>
-          <div className="mt-2 flex items-center rounded-lg border border-white/12 bg-white/4 focus-within:border-primary/50">
-            <Mail className="ml-3.5 size-4 text-white/30" />
+          <span className="eyebrow">Email</span>
+          <div className="field mt-2 flex items-center gap-3 !py-0">
+            <Mail className="size-4 shrink-0 text-faint" />
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@email.com"
-              className="w-full bg-transparent px-3 py-3 text-sm outline-none placeholder:text-white/25"
+              className="w-full bg-transparent py-3 text-sm outline-none placeholder:text-faint"
             />
           </div>
         </label>
 
         <label className="block">
-          <span className="text-[10px] font-bold tracking-[0.25em] text-white/40 uppercase">
-            Password
-          </span>
-          <div className="mt-2 flex items-center rounded-lg border border-white/12 bg-white/4 focus-within:border-primary/50">
-            <Lock className="ml-3.5 size-4 text-white/30" />
+          <span className="eyebrow">Password</span>
+          <div className="field mt-2 flex items-center gap-3 !py-0">
+            <Lock className="size-4 shrink-0 text-faint" />
             <input
               type="password"
               required
@@ -129,23 +132,26 @@ export default function AccountPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder={mode === "register" ? "8+ characters" : "••••••••"}
-              className="w-full bg-transparent px-3 py-3 text-sm outline-none placeholder:text-white/25"
+              className="w-full bg-transparent py-3 text-sm outline-none placeholder:text-faint"
             />
           </div>
         </label>
 
-        <button
-          type="submit"
-          disabled={busy}
-          className="sheen w-full rounded-full bg-primary py-4 text-sm font-bold text-primary-foreground transition-transform hover:scale-[1.01] disabled:opacity-60"
-        >
-          {busy
-            ? "One moment…"
-            : mode === "signin"
-              ? "Sign In"
-              : "Create My Account"}
+        <button type="submit" disabled={busy} className="btn-gold w-full">
+          {busy ? "One moment…" : mode === "signin" ? "Sign In" : "Create My Account"}
         </button>
       </form>
+
+      <p className="mt-6 text-center text-xs text-faint">
+        {mode === "signin" ? "No account yet?" : "Already a member?"}{" "}
+        <button
+          type="button"
+          onClick={() => setMode(mode === "signin" ? "register" : "signin")}
+          className="font-bold text-gold hover:underline"
+        >
+          {mode === "signin" ? "Create one" : "Sign in instead"}
+        </button>
+      </p>
     </main>
   );
 }

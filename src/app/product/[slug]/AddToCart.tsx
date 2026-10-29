@@ -26,7 +26,7 @@ export function AddToCart({
         if (res.ok) toast.success(`${product.name} · added to your case`);
         else toast.error(res.message ?? "Could not add to cart");
       }}
-      className="sheen mt-8 flex w-full items-center justify-center gap-3 rounded-full bg-primary py-4.5 text-sm font-bold text-primary-foreground transition-transform hover:scale-[1.01] disabled:opacity-50"
+      className="btn-gold flex-1"
     >
       <ShoppingCart className="size-4" />
       {soldOut ? "Sold out" : busy ? "Adding…" : "Add to Case"}

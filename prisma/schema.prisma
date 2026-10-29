@@ -1,3 +1,10 @@
+// Production schema — provider "postgresql" (Neon on Vercel).
+// Local development derives prisma/schema.dev.prisma (sqlite) from this file:
+//   npm run dev      → regenerates the dev schema + sqlite client
+//   npm run db:push  → pushes this schema's dev twin to file:./dev.db
+// Keep this provider line as "postgresql"; scripts/make-dev-schema.mjs
+// rewrites it to "sqlite" for the generated dev copy.
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -112,7 +119,15 @@ model Coupon {
   orders      Order[]
 }
 
-// ──────────────────────────────────────────────── Orders
+// ───────────────────────────────────────────────── Newsletter
+
+model Subscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
+// ───────────────────────────────────────────────── Orders
 
 model Order {
   id          String   @id @default(cuid())

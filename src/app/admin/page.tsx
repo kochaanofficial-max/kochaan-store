@@ -36,43 +36,43 @@ export default async function AdminDashboard() {
 
   return (
     <div>
-      <h1 className="font-display text-3xl font-semibold md:text-4xl">Dashboard</h1>
-      <p className="mt-1.5 text-sm text-white/40">Live numbers from the database.</p>
+      <p className="eyebrow">Backoffice</p>
+      <h1 className="font-display mt-3 text-3xl font-semibold md:text-4xl">Dashboard</h1>
+      <p className="mt-1.5 text-sm text-muted">Live numbers from the database.</p>
 
       <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {stats.map((s) => (
-          <div key={s.label} className="rounded-2xl border border-white/10 bg-[#0d0d0f] p-5">
-            <p className="text-[10px] font-bold tracking-[0.2em] text-white/40 uppercase">
+          <div key={s.label} className="card p-5">
+            <p className="text-[10px] font-bold tracking-[0.2em] text-faint uppercase">
               {s.label}
             </p>
-            <p className="font-display mt-2 text-3xl font-semibold text-primary">{s.value}</p>
+            <p className="font-display mt-2 text-3xl font-semibold text-gold">{s.value}</p>
           </div>
         ))}
       </div>
 
-      {/* low stock */}
       <section className="mt-10">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-xl font-semibold">Stock alerts</h2>
-          <Link href="/admin/products" className="text-xs font-bold text-primary hover:underline">
+          <Link href="/admin/products" className="text-xs font-bold text-gold hover:underline">
             Manage →
           </Link>
         </div>
-        <div className="mt-4 rounded-2xl border border-white/10 bg-[#0d0d0f] p-5">
+        <div className="card mt-4 p-5">
           {lowStock.length === 0 ? (
-            <p className="text-sm text-white/45">All active products are well stocked.</p>
+            <p className="text-sm text-muted">All active products are well stocked.</p>
           ) : (
             <ul className="space-y-3">
               {lowStock.map((p) => (
                 <li key={p.id} className="flex items-center justify-between text-sm">
-                  <Link href={`/product/${p.slug}`} className="font-semibold hover:text-primary">
+                  <Link href={`/product/${p.slug}`} className="font-semibold hover:text-gold">
                     {p.name}
                   </Link>
                   <span
                     className={`rounded-full border px-3 py-1 text-xs font-bold ${
                       p.stock === 0
-                        ? "border-red-500/50 bg-red-500/10 text-red-300"
-                        : "border-gold/40 bg-gold/10 text-gold"
+                        ? "border-red-600/50 bg-red-600/10 text-red-700 dark:border-red-400/50 dark:bg-red-400/10 dark:text-red-300"
+                        : "border-gold/50 bg-gold-soft text-gold"
                     }`}
                   >
                     {p.stock === 0 ? "Sold out" : `${p.stock} left`}
@@ -84,29 +84,26 @@ export default async function AdminDashboard() {
         </div>
       </section>
 
-      {/* recent orders */}
       <section className="mt-10">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-xl font-semibold">Recent orders</h2>
-          <Link href="/admin/orders" className="text-xs font-bold text-primary hover:underline">
+          <Link href="/admin/orders" className="text-xs font-bold text-gold hover:underline">
             All orders →
           </Link>
         </div>
         <div className="mt-4 space-y-3">
           {recentOrders.length === 0 && (
-            <p className="rounded-2xl border border-white/10 bg-[#0d0d0f] p-5 text-sm text-white/45">
-              No orders yet.
-            </p>
+            <p className="card p-5 text-sm text-muted">No orders yet.</p>
           )}
           {recentOrders.map((o) => (
             <Link
               key={o.id}
               href="/admin/orders"
-              className="flex items-center justify-between rounded-2xl border border-white/10 bg-[#0d0d0f] p-5 hover:border-primary/40"
+              className="card card-hover flex items-center justify-between p-5"
             >
               <div>
                 <p className="text-sm font-bold">{o.number}</p>
-                <p className="text-xs text-white/40">
+                <p className="text-xs text-faint">
                   {o.shippingName} ·{" "}
                   {new Date(o.createdAt).toLocaleDateString("en-US", {
                     month: "short",
@@ -115,7 +112,7 @@ export default async function AdminDashboard() {
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-sm font-bold text-white/85">{formatPrice(o.totalCents)}</p>
+                <p className="text-sm font-bold">{formatPrice(o.totalCents)}</p>
                 <StatusBadge status={o.status} />
               </div>
             </Link>

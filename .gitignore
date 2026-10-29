@@ -3,7 +3,16 @@ node_modules
 out
 dev.db
 dev.db-journal
+# generated local twin of prisma/schema.prisma (see scripts/make-dev-schema.mjs)
+prisma/schema.dev.prisma
 .env*.local
+.env
 *.tsbuildinfo
 next-env.d.ts
 .freebuff/
+
+# macOS / Freebuff artifacts
+.DS_Store
+._*
+screenshots/
+.cloud-attachments/

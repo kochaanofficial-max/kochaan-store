@@ -14,14 +14,15 @@ export default async function AdminOrdersPage() {
 
   return (
     <div>
-      <h1 className="font-display text-3xl font-semibold md:text-4xl">Orders</h1>
-      <p className="mt-1.5 text-sm text-white/40">
+      <p className="eyebrow">Backoffice</p>
+      <h1 className="font-display mt-3 text-3xl font-semibold md:text-4xl">Orders</h1>
+      <p className="mt-1.5 text-sm text-muted">
         {orders.length} total · advance statuses to move orders through the atelier
       </p>
 
       <div className="mt-8 space-y-4">
         {orders.length === 0 && (
-          <p className="rounded-2xl border border-white/10 bg-[#0d0d0f] p-6 text-sm text-white/45">
+          <p className="card p-6 text-sm text-muted">
             No orders yet — they'll appear here as customers check out.
           </p>
         )}

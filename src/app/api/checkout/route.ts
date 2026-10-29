@@ -1,14 +1,10 @@
 import { NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
 import { getStripe } from "@/lib/stripe";
 import { nextOrderNumber } from "@/lib/fulfillment";
-import {
-  FREE_SHIPPING_THRESHOLD_CENTS,
-  SHIPPING_FLAT_CENTS,
-  EXPRESS_SURCHARGE_CENTS,
-  TAX_RATE,
-} from "@/lib/money";
+import { shippingCentsFor, TAX_RATE } from "@/lib/money";
 
 interface Body {
   email: string;
@@ -32,6 +28,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: false, message: `Missing ${key}` }, { status: 400 });
     }
   }
+
+  // Normalise once: guest order tracking lowercases the query, so the order
+  // must be stored lowercase or `Jane@X.com` never finds `jane@x.com`.
+  body.email = body.email.trim().toLowerCase();
 
   // ── read cookie cart (same parsing as /api/cart)
   const raw = req.headers
@@ -95,53 +95,64 @@ export async function POST(req: Request) {
     }
   }
 
-  const shipping =
-    (body.carrier === "express" ? EXPRESS_SURCHARGE_CENTS : 0) +
-    (subtotal - discount >= FREE_SHIPPING_THRESHOLD_CENTS && body.carrier !== "express"
-      ? 0
-      : SHIPPING_FLAT_CENTS);
+  const shipping = shippingCentsFor(subtotal - discount, body.carrier);
   const tax = Math.round((subtotal - discount) * TAX_RATE);
   const total = subtotal - discount + shipping + tax;
 
   // ── create order (PENDING), linked to the signed-in user if there is one
   const session = await auth();
-  const order = await prisma.order.create({
-    data: {
-      number: await nextOrderNumber(),
-      email: body.email,
-      userId: session?.user?.id,
-      status: "PENDING",
-      subtotalCents: subtotal,
-      discountCents: discount,
-      shippingCents: shipping,
-      taxCents: tax,
-      totalCents: total,
-      couponCode,
-      shippingName: body.fullName,
-      shippingLine1: body.line1,
-      shippingCity: body.city,
-      shippingPostal: body.postal,
-      shippingCountry: body.country,
-      shippingPhone: body.phone,
-      carrier: body.carrier,
-      timeline: { create: { status: "PENDING", note: "Order created" } },
-      lines: {
-        create: lines.map((l) => ({
-          productId: l.productId,
-          qty: l.qty,
-          unitPriceCents: byId.get(l.productId)!.priceCents,
-          engraving: l.engraving,
-        })),
+  const createOrder = (number: string) =>
+    prisma.order.create({
+      data: {
+        number,
+        email: body.email,
+        userId: session?.user?.id,
+        status: "PENDING",
+        subtotalCents: subtotal,
+        discountCents: discount,
+        shippingCents: shipping,
+        taxCents: tax,
+        totalCents: total,
+        couponCode,
+        shippingName: body.fullName,
+        shippingLine1: body.line1,
+        shippingCity: body.city,
+        shippingPostal: body.postal,
+        shippingCountry: body.country,
+        shippingPhone: body.phone,
+        carrier: body.carrier,
+        timeline: { create: { status: "PENDING", note: "Order created" } },
+        lines: {
+          create: lines.map((l) => ({
+            productId: l.productId,
+            qty: l.qty,
+            unitPriceCents: byId.get(l.productId)!.priceCents,
+            engraving: l.engraving,
+          })),
+        },
       },
-    },
-  });
+    });
+
+  // Order numbers are unique: two concurrent checkouts can draw the same
+  // KCH-#### from nextOrderNumber(), so retry with the next number on a
+  // unique-constraint collision instead of failing the checkout.
+  let order: Awaited<ReturnType<typeof createOrder>> | null = null;
+  for (let attempt = 1; attempt <= 3 && order === null; attempt++) {
+    try {
+      order = await createOrder(await nextOrderNumber());
+    } catch (err) {
+      const collision =
+        err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002";
+      if (!collision || attempt === 3) throw err;
+    }
+  }
+  if (!order) throw new Error("Could not create order");
 
   // ── Stripe or mock
   const stripe = getStripe();
   if (stripe) {
     const session = await stripe.checkout.sessions.create({
-      mode: "payment",
-      customer_email: body.email,
+      mode: "payment",          customer_email: order.email,
       line_items: [
         ...lines.map((l) => {
           const p = byId.get(l.productId)!;

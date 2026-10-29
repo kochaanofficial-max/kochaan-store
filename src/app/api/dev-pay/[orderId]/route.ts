@@ -28,7 +28,7 @@ export async function GET(
  .card{background:#0d0d0f;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:32px;width:100%;max-width:420px}
  h1{font-size:20px;margin:0 0 4px} p.sub{color:#888;font-size:13px;margin:0 0 20px}
  table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:8px}
- button{width:100%;margin-top:20px;background:#ea6e30;color:#1a0d05;border:0;border-radius:999px;padding:14px;font-weight:700;font-size:14px;cursor:pointer}
+ button{width:100%;margin-top:20px;background:#d9b45c;color:#14100a;border:0;border-radius:999px;padding:14px;font-weight:700;font-size:14px;cursor:pointer}
  button:hover{filter:brightness(1.1)}
  .note{margin-top:14px;color:#666;font-size:11px;text-align:center}
 </style></head>

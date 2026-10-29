@@ -42,7 +42,7 @@ const STEPS: { key: OrderStatus; label: string }[] = [
 function statusIndex(status: OrderStatus) {
   const i = STEPS.findIndex((s) => s.key === status);
   if (status === "CANCELLED" || status === "REFUNDED") return -2;
-  return i === -1 ? 1 : i; // PAID counts as index 1
+  return i === -1 ? 1 : i;
 }
 
 export default function OrdersPage() {
@@ -51,7 +51,6 @@ export default function OrdersPage() {
   const [busy, setBusy] = useState(false);
   const autoLoaded = useRef(false);
 
-  // signed-in users get their orders automatically
   useEffect(() => {
     if (autoLoaded.current) return;
     autoLoaded.current = true;
@@ -78,8 +77,9 @@ export default function OrdersPage() {
 
   return (
     <main className="mx-auto max-w-4xl px-5 py-16">
-      <h1 className="font-display text-4xl font-semibold md:text-5xl">My Orders</h1>
-      <p className="mt-3 text-sm text-white/45">
+      <p className="eyebrow">Track</p>
+      <h1 className="font-display mt-4 text-4xl font-semibold md:text-5xl">My Orders</h1>
+      <p className="mt-3 text-sm text-muted">
         Enter the email you used at checkout to track your orders.
       </p>
 
@@ -89,13 +89,9 @@ export default function OrdersPage() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="your@email.com"
-          className="min-w-0 flex-1 rounded-lg border border-white/12 bg-white/4 px-3.5 py-3 text-sm outline-none placeholder:text-white/25 focus:border-primary/50"
+          className="field min-w-0 flex-1"
         />
-        <button
-          type="submit"
-          disabled={busy}
-          className="rounded-lg bg-primary px-6 text-sm font-bold text-primary-foreground disabled:opacity-60"
-        >
+        <button type="submit" disabled={busy} className="btn-gold shrink-0 px-7">
           {busy ? "…" : "Find"}
         </button>
       </form>
@@ -103,7 +99,7 @@ export default function OrdersPage() {
       {orders !== null && (
         <div className="mt-12 space-y-6">
           {orders.length === 0 && (
-            <p className="rounded-2xl border border-white/10 bg-[#0d0d0f] p-8 text-center text-sm text-white/45">
+            <p className="card p-9 text-center text-sm text-muted">
               No orders found for that email.
             </p>
           )}
@@ -111,11 +107,11 @@ export default function OrdersPage() {
             const idx = statusIndex(o.status);
             const cancelled = idx === -2;
             return (
-              <div key={o.id} className="rounded-2xl border border-white/10 bg-[#0d0d0f] p-7">
+              <div key={o.id} className="card p-7">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <p className="font-display text-xl font-semibold">{o.number}</p>
-                    <p className="text-xs text-white/40">
+                    <p className="text-xs text-faint">
                       {new Date(o.createdAt).toLocaleDateString("en-US", {
                         day: "numeric",
                         month: "long",
@@ -124,49 +120,51 @@ export default function OrdersPage() {
                       · {o.carrier === "express" ? "Express Courier" : "Signature Standard"}
                     </p>
                   </div>
-                  <p className="font-display text-2xl font-semibold text-primary">
+                  <p className="font-display text-2xl font-semibold text-gold">
                     {formatPrice(o.totalCents)}
                   </p>
                 </div>
 
-                {/* timeline */}
                 {cancelled ? (
-                  <p className="mt-5 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-xs font-bold text-red-300">
+                  <p className="mt-5 rounded-[3px] border border-red-600/30 bg-red-600/10 px-4 py-2.5 text-xs font-bold text-red-700 dark:border-red-400/30 dark:bg-red-400/10 dark:text-red-300">
                     {o.status === "REFUNDED" ? "Refunded" : "Cancelled"}
                   </p>
                 ) : (
-                  <div className="mt-6 flex items-center gap-2">
+                  <div className="mt-7 flex items-center gap-2">
                     {STEPS.map((s, i) => (
                       <div key={s.key} className="flex flex-1 items-center gap-2">
                         <span
                           className={`flex size-7 shrink-0 items-center justify-center rounded-full border text-[10px] font-bold ${
                             i <= idx
-                              ? "border-primary bg-primary text-primary-foreground"
-                              : "border-white/15 text-white/30"
+                              ? "border-gold bg-gold text-gold-fg"
+                              : "border-line text-faint"
                           }`}
                         >
                           {i <= idx ? "✓" : i + 1}
                         </span>
-                        <span className={`text-[10px] font-bold tracking-wider uppercase ${i <= idx ? "text-white" : "text-white/30"}`}>
+                        <span
+                          className={`text-[10px] font-bold tracking-wider uppercase ${
+                            i <= idx ? "text-ink" : "text-faint"
+                          }`}
+                        >
                           {s.label}
                         </span>
                         {i < STEPS.length - 1 && (
-                          <span className={`h-px flex-1 ${i < idx ? "bg-primary" : "bg-white/10"}`} />
+                          <span className={`h-px flex-1 ${i < idx ? "bg-gold" : "bg-line"}`} />
                         )}
                       </div>
                     ))}
                   </div>
                 )}
 
-                {/* lines */}
-                <ul className="mt-6 space-y-2 border-t border-white/8 pt-5 text-sm">
+                <ul className="mt-6 space-y-2 border-t border-line pt-5 text-sm">
                   {o.lines.map((l) => (
-                    <li key={l.id} className="flex justify-between text-white/70">
+                    <li key={l.id} className="flex justify-between text-muted">
                       <span>
                         {l.qty} × {l.product?.name ?? "Fragrance"}
-                        {l.engraving && <span className="text-primary"> · “{l.engraving}”</span>}
+                        {l.engraving && <span className="text-gold"> · “{l.engraving}”</span>}
                       </span>
-                      <span className="tabular-nums text-white/50">
+                      <span className="tabular-nums text-faint">
                         {formatPrice(l.unitPriceCents * l.qty)}
                       </span>
                     </li>

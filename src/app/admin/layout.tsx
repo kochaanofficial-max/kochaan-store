@@ -15,10 +15,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-10 md:flex-row">
-      <aside className="h-fit w-full rounded-2xl border border-white/10 bg-[#0d0d0f] p-5 md:sticky md:top-28 md:w-56">
+      <aside className="card h-fit w-full p-5 md:sticky md:top-40 md:w-56">
         <div className="flex items-center gap-2.5">
-          <LogoMark className="h-6 rounded" />
-          <span className="text-[10px] font-bold tracking-[0.3em] text-white/50 uppercase">
+          <LogoMark className="h-7" plaque={false} />
+          <span className="text-[10px] font-bold tracking-[0.3em] text-muted uppercase">
             Backoffice
           </span>
         </div>
@@ -27,17 +27,17 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <Link
               key={n.href}
               href={n.href}
-              className="rounded-lg px-3 py-2.5 text-sm font-semibold text-white/60 transition-colors hover:bg-white/6 hover:text-white"
+              className="rounded-[3px] px-3 py-2.5 text-sm font-semibold text-muted transition-colors hover:bg-gold-soft hover:text-gold"
             >
               {n.label}
             </Link>
           ))}
         </nav>
-        <div className="mt-6 border-t border-white/10 pt-4">
-          <p className="truncate text-xs text-white/40" title={admin.email ?? undefined}>
+        <div className="mt-6 border-t border-line pt-4">
+          <p className="truncate text-xs text-faint" title={admin.email ?? undefined}>
             {admin.name ?? admin.email}
           </p>
-          <Link href="/" className="mt-2 block text-xs text-primary hover:underline">
+          <Link href="/" className="mt-2 block text-xs text-gold hover:underline">
             ← Back to store
           </Link>
         </div>

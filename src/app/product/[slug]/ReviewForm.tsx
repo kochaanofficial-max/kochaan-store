@@ -27,8 +27,8 @@ export function ReviewForm({
 
   if (!signedIn) {
     return (
-      <div className="rounded-2xl border border-white/10 bg-[#0d0d0f] p-6 text-sm text-white/55">
-        <a href="/account" className="font-bold text-primary hover:underline">
+      <div className="card h-fit p-6 text-sm text-muted">
+        <a href="/account" className="font-bold text-gold hover:underline">
           Sign in
         </a>{" "}
         to share your experience with {productName}.
@@ -57,11 +57,8 @@ export function ReviewForm({
   }
 
   return (
-    <form
-      onSubmit={submit}
-      className="rounded-2xl border border-white/10 bg-[#0d0d0f] p-6"
-    >
-      <p className="text-[10px] font-bold tracking-[0.25em] text-white/40 uppercase">
+    <form onSubmit={submit} className="card h-fit p-6">
+      <p className="eyebrow">
         {alreadyReviewed ? "Update your review" : "Write a review"}
       </p>
 
@@ -78,19 +75,19 @@ export function ReviewForm({
           >
             <Star
               className={`size-6 ${
-                n <= (hover || rating) ? "fill-gold text-gold" : "text-white/25"
+                n <= (hover || rating) ? "fill-gold text-gold" : "text-line-strong"
               }`}
             />
           </button>
         ))}
-        <span className="ml-2 text-xs text-white/45">{rating} / 5</span>
+        <span className="ml-2 text-xs text-muted">{rating} / 5</span>
       </div>
 
       <input
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         placeholder="Title (optional)"
-        className="mt-4 w-full rounded-xl border border-white/12 bg-[#0a0a0b] px-4 py-3 text-sm text-white placeholder:text-white/30 focus:border-primary/60 focus:outline-none"
+        className="field mt-4"
       />
       <textarea
         value={body}
@@ -99,20 +96,16 @@ export function ReviewForm({
         minLength={10}
         rows={4}
         placeholder="How does it wear? Longevity, sillage, the occasions it suits…"
-        className="mt-3 w-full rounded-xl border border-white/12 bg-[#0a0a0b] px-4 py-3 text-sm text-white placeholder:text-white/30 focus:border-primary/60 focus:outline-none"
+        className="field mt-3 resize-none"
       />
 
       {verifiedBuyer && (
-        <p className="mt-3 text-xs font-bold text-primary">
+        <p className="mt-3 text-xs font-bold text-gold">
           ✓ Verified purchase — your review will be badged
         </p>
       )}
 
-      <button
-        type="submit"
-        disabled={busy}
-        className="mt-4 w-full rounded-full bg-primary py-3 text-sm font-bold text-primary-foreground transition-transform hover:scale-[1.01] disabled:opacity-50"
-      >
+      <button type="submit" disabled={busy} className="btn-gold mt-5 w-full">
         {busy ? "Saving…" : alreadyReviewed ? "Update review" : "Post review"}
       </button>
     </form>
