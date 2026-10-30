@@ -119,7 +119,8 @@ Keep the terminal visible: order confirmations and status emails are logged ther
    - `Details` shows the timeline; impossible jumps are rejected (409).
 3. **Products** tab — edit **price** or **stock** inline (toast “<name>: stock updated”), toggle **Live** (hides it from the storefront), **Featured** and **Best** (homepage placement). Reload: values persist.
 4. **New product** (same tab) → the form opens:
-   - Fill **Name**, **Category** (Oud / Rose / Attar / Extrait), **Size**, **Price**, **Stock**, **Description**; photo is picked from the two supplied shots.
+   - Fill **Name**, **Category** (Oud / Rose / Attar / Extrait), **Size**, **Price**, **Stock**, **Description**.
+   - **Product photo**: choose a file (JPEG/PNG/WebP/AVIF, max 5 MB) — you get a thumbnail preview, the file name with a *remove* link, and the brand-photo dropdown greys out while a file is chosen. Submit uploads it to `/uploads/…` (auto-resized to 1400 px wide) and the image shows on the product page. Picking *…or use a brand photo* instead keeps the supplied shots.
    - **Sections** pills decide placement: *New Arrivals + Hero*, *Best Sellers*, and *Live in shop*.
    - Submit → toast `“<name> created · /product/<slug>”`, the list refreshes.
    - Then check the storefront: open `/product/<slug>` (breadcrumb shows the category), `/shop?category=<Category>` lists it, and the homepage shows it **only** in the sections you ticked.
