@@ -10,6 +10,7 @@ prisma/schema.dev.prisma
 *.tsbuildinfo
 next-env.d.ts
 .freebuff/
+freebuff-sites-build/
 
 # macOS / Freebuff artifacts
 .DS_Store

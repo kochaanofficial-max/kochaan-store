@@ -6,7 +6,10 @@
 // rewrites it to "sqlite" for the generated dev copy.
 
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  // Required by the deployed Worker: workerd cannot run Prisma's binary query
+  // engine, so src/lib/db.ts passes a pg driver adapter when running there.
+  previewFeatures = ["driverAdapters"]
 }
 
 datasource db {
