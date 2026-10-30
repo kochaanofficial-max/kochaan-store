@@ -3,9 +3,10 @@
   "private": true,
   "version": "2.0.0",
   "scripts": {
+    "postinstall": "node scripts/patch-opennext-windows.mjs",
     "predev": "node scripts/make-dev-schema.mjs && prisma generate --schema prisma/schema.dev.prisma",
     "dev": "next dev",
-    "build": "prisma generate && next build",
+    "build": "prisma generate && next build && node scripts/standalone-fixups.mjs",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "db:push": "node scripts/make-dev-schema.mjs && prisma generate --schema prisma/schema.dev.prisma && prisma db push --schema prisma/schema.dev.prisma",
