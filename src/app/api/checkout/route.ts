@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
 import { getStripe } from "@/lib/stripe";
 import { nextOrderNumber } from "@/lib/fulfillment";
+import { originFromRequest } from "@/lib/origin";
 import { shippingCentsFor, TAX_RATE } from "@/lib/money";
 
 interface Body {
@@ -19,6 +20,10 @@ interface Body {
 }
 
 export async function POST(req: Request) {
+  // Stripe redirects must return to the origin the shopper actually used;
+  // NEXT_PUBLIC_APP_URL is inlined at build time and would send them to
+  // whatever host the build ran on.
+  const origin = originFromRequest(req);
   const body = (await req.json()) as Body;
 
   // ── validate address
@@ -203,8 +208,8 @@ export async function POST(req: Request) {
           : []),
       ],
       metadata: { orderId: order.id },
-      success_url: `${process.env.NEXT_PUBLIC_APP_URL}/checkout/success?order=${order.number}&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/checkout?cancelled=1`,
+      success_url: `${origin}/checkout/success?order=${order.number}&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${origin}/checkout?cancelled=1`,
     });
 
     return NextResponse.json({ ok: true, url: session.url, orderNumber: order.number });

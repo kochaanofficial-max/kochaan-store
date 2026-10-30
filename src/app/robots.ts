@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
+import { requestOrigin } from "@/lib/origin";
 
-const BASE =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  process.env.NEXT_PUBLIC_APP_URL ??
-  "http://localhost:3000";
+// Rendered per request so the sitemap URL carries the deployed origin instead
+// of whatever http://localhost:3000 the build ran with.
+export const dynamic = "force-dynamic";
 
-export default function robots(): MetadataRoute.Robots {
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const BASE = await requestOrigin();
   return {
     rules: [
       {

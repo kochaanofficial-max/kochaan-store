@@ -1,12 +1,15 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/db";
+import { requestOrigin } from "@/lib/origin";
 
-const BASE =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  process.env.NEXT_PUBLIC_APP_URL ??
-  "http://localhost:3000";
+// Rendered per request: the origin comes from the Host header (env values are
+// inlined at build time and would freeze localhost into the sitemap), and the
+// product list stays fresh without a rebuild.
+export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const BASE = await requestOrigin();
+
   const staticRoutes: MetadataRoute.Sitemap = [
     "/",
     "/shop",

@@ -23,3 +23,6 @@ screenshots/
 /freebuff-sites-build/
 /.open-next/
 /.wrangler/
+
+# local deploy secrets (Sites -> Secrets) — never commit
+secrets/
