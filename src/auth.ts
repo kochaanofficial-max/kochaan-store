@@ -5,6 +5,10 @@ import { prisma } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  // Behind Hostinger's proxy Auth.js cannot verify the host header on its own
+  // and refuses every request ("There was a problem with the server
+  // configuration"), so we trust the host the proxy forwards.
+  trustHost: true,
   session: { strategy: "jwt" },
   pages: { signIn: "/account" },
   providers: [
