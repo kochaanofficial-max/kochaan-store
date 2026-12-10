@@ -6,7 +6,9 @@ import { readdirSync, rmSync } from "node:fs";
 import path from "node:path";
 
 const root = process.cwd();
-const stale = /^[^.][^/]*\.next\.config\.(ts|mts|cts|js|mjs|cjs)$/;
+// Some hosts write the file without an extension ("6b1b1219c35c4.next.config"),
+// others with one ("...next.config.ts"), so the extension stays optional.
+const stale = /^[^.][^/]*\.next\.config(\.[a-z]+)?$/;
 
 let removed = 0;
 for (const entry of readdirSync(root, { withFileTypes: true })) {
