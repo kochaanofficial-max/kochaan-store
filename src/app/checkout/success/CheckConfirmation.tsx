@@ -14,7 +14,7 @@ export function CheckConfirmation({ orderNumber }: { orderNumber: string }) {
 
   return (
     <>
-      <div className="mx-auto flex size-16 items-center justify-center rounded-full border border-gold/40 bg-gold-soft">
+      <div className="mx-auto flex size-16 items-center justify-center border border-gold/50 bg-gold-soft">
         <PackageCheck className="size-8 text-gold" />
       </div>
       <h1 className="font-display mt-8 text-4xl font-semibold md:text-5xl">Order confirmed.</h1>

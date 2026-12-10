@@ -154,7 +154,7 @@ export default function OrdersPage() {
                     {STEPS.map((s, i) => (
                       <div key={s.key} className="flex flex-1 items-center gap-2">
                         <span
-                          className={`flex size-7 shrink-0 items-center justify-center rounded-full border text-[10px] font-bold ${
+                          className={`flex size-7 shrink-0 items-center justify-center border font-mono text-[9px] ${
                             i <= idx
                               ? "border-gold bg-gold text-gold-fg"
                               : "border-line text-faint"

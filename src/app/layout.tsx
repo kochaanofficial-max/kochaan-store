@@ -1,22 +1,30 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Manrope } from "next/font/google";
+import { Archivo, Bodoni_Moda, IBM_Plex_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import "./globals.css";
 
-const display = Cormorant_Garamond({
+const display = Bodoni_Moda({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
   variable: "--font-display-loaded",
+  display: "swap",
 });
 
-const body = Manrope({
+const body = Archivo({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-body-loaded",
+  display: "swap",
+});
+
+const mono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-mono-loaded",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -25,7 +33,7 @@ export const metadata: Metadata = {
     template: "%s — KOCHAAN",
   },
   description:
-    "Rare ouds, Taif rose attars and signature extraits — hand-filled in numbered editions.",
+    "Rare ouds, Taif rose attars and signature extraits — distilled slowly, filled and numbered by hand in the atelier.",
   openGraph: {
     title: "KOCHAAN — Rare Ouds, Attars & Extraits",
     description: "Hand-filled niche fragrances in numbered editions.",
@@ -35,8 +43,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#faf7f2" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0b" },
+    { media: "(prefers-color-scheme: light)", color: "#f1efe9" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d0c0a" },
   ],
 };
 
@@ -57,13 +65,13 @@ async function navProducts() {
         where: { isActive: true },
         orderBy: { createdAt: "desc" },
         take: 4,
-        select: { name: true, slug: true, category: true },
+        select: { name: true, slug: true, category: true, imageKey: true },
       }),
       prisma.product.findMany({
         where: { isActive: true },
         orderBy: [{ reviews: { _count: "desc" } }, { priceCents: "desc" }],
         take: 4,
-        select: { name: true, slug: true, category: true },
+        select: { name: true, slug: true, category: true, imageKey: true },
       }),
     ]);
     return { newArrivals, bestSellers };
@@ -77,7 +85,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const { newArrivals, bestSellers } = await navProducts();
 
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${display.variable} ${body.variable} ${mono.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
@@ -89,6 +101,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         />
         {children}
         <Footer />
+        <GoogleAnalytics />
         <Toaster
           position="top-center"
           toastOptions={{

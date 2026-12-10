@@ -63,11 +63,9 @@ export default async function SearchPage({
   });
 
   return (
-    <main className="mx-auto max-w-7xl px-5 py-16">
-      <p className="eyebrow">Search</p>
-      <h1 className="font-display mt-4 text-4xl font-semibold md:text-5xl">
-        Find a <span className="text-gold-gradient">fragrance</span>
-      </h1>
+    <main className="mx-auto max-w-7xl px-5 py-12 lg:py-16">
+      <p className="kicker">Search</p>
+      <h1 className="display-lg mt-7">Find a fragrance.</h1>
 
       <form action="/search" method="get" className="mt-8 flex max-w-xl gap-2">
         <input
@@ -86,13 +84,15 @@ export default async function SearchPage({
         </button>
       </form>
 
-      <div className="mt-5 flex flex-wrap items-center gap-2 text-xs text-faint">
-        <span>Try:</span>
+      <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
+        <span className="font-mono text-[9px] tracking-[0.2em] text-faint uppercase">
+          Try
+        </span>
         {SUGGESTIONS.map((s) => (
           <Link
             key={s}
             href={`/search?q=${encodeURIComponent(s)}`}
-            className="rounded-full border border-line px-3 py-1 font-bold tracking-wider uppercase transition-colors hover:border-gold hover:text-gold"
+            className="font-mono text-[10px] tracking-[0.16em] text-muted uppercase underline underline-offset-4 transition-colors hover:text-gold"
           >
             {s}
           </Link>
@@ -100,11 +100,11 @@ export default async function SearchPage({
       </div>
 
       {!query ? (
-        <p className="card mt-12 p-12 text-center text-sm text-muted">
+        <p className="mt-12 border-y border-line py-16 text-center text-sm text-muted">
           Type a note, a family or a mood — “smoky”, “rose”, “attar”.
         </p>
       ) : results.length === 0 ? (
-        <div className="card mt-12 p-12 text-center">
+        <div className="mt-12 border-y border-line py-16 text-center">
           <p className="text-sm text-muted">
             Nothing matches “{q.trim()}”. Try a family or note instead.
           </p>
@@ -114,10 +114,10 @@ export default async function SearchPage({
         </div>
       ) : (
         <>
-          <p className="mt-10 text-xs font-bold tracking-[0.18em] text-faint uppercase">
+          <p className="mt-10 font-mono text-[10px] tracking-[0.18em] text-muted uppercase">
             {results.length} result{results.length === 1 ? "" : "s"} for “{q.trim()}”
           </p>
-          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="mt-8 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {results.map((p) => (
               <ProductCard key={p.id} product={serialize(p)} />
             ))}

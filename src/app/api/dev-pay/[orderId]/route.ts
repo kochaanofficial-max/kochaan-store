@@ -3,16 +3,20 @@ import { prisma } from "@/lib/db";
 import { markOrderPaid } from "@/lib/fulfillment";
 
 /**
- * DEV-ONLY mock payment. When a real Stripe key is configured this route
- * returns 404 and the real Stripe Checkout handles everything instead.
+ * DEV-ONLY mock payment. It is switched off when a real Stripe key is
+ * configured AND always in production, so a missing key can never let a
+ * visitor mark an order paid for free.
  */
+function mockAllowed(): boolean {
+  if (process.env.NODE_ENV === "production") return false;
+  const key = process.env.STRIPE_SECRET_KEY ?? "";
+  return !key || key.includes("placeholder");
+}
 export async function GET(
   _req: Request,
   { params }: { params: Promise<{ orderId: string }> },
 ) {
-  if (process.env.STRIPE_SECRET_KEY && !process.env.STRIPE_SECRET_KEY.includes("placeholder")) {
-    return NextResponse.json({ ok: false }, { status: 404 });
-  }
+  if (!mockAllowed()) return NextResponse.json({ ok: false }, { status: 404 });
 
   const { orderId } = await params;
   const order = await prisma.order.findUnique({ where: { id: orderId } });
@@ -52,9 +56,7 @@ export async function POST(
   _req: Request,
   { params }: { params: Promise<{ orderId: string }> },
 ) {
-  if (process.env.STRIPE_SECRET_KEY && !process.env.STRIPE_SECRET_KEY.includes("placeholder")) {
-    return NextResponse.json({ ok: false }, { status: 404 });
-  }
+  if (!mockAllowed()) return NextResponse.json({ ok: false }, { status: 404 });
   const { orderId } = await params;
   try {
     await markOrderPaid(orderId);

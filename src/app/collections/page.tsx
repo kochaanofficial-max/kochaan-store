@@ -5,6 +5,8 @@ import type { HomeProduct } from "@/types/home";
 
 export const metadata = { title: "Collections" };
 
+export const dynamic = "force-dynamic";
+
 const COLLECTIONS = [
   { id: "oud", name: "The Oud Collection", note: "Smoke, resin, depth", category: "Oud" },
   { id: "rose", name: "The Rose Collection", note: "Taif distillation", category: "Rose" },
@@ -35,67 +37,70 @@ export default async function CollectionsPage() {
 
   return (
     <main>
-      <section className="relative overflow-hidden border-b border-line">
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(65% 70% at 50% 30%, var(--gold-soft), transparent 70%)",
-          }}
-        />
-        <div className="relative mx-auto max-w-3xl px-5 py-20 text-center">
+      <section className="border-b border-line bg-surface">
+        <div className="mx-auto max-w-7xl px-5 py-14 lg:py-20">
           <p className="eyebrow">Curated by the house</p>
-          <h1 className="font-display mt-6 text-4xl font-semibold md:text-6xl">
-            The <span className="text-gold-gradient">Collections</span>
-          </h1>
-          <div className="gold-rule mx-auto mt-7 w-40" />
-          <p className="mx-auto mt-6 max-w-xl text-sm leading-8 text-muted">
-            Four families, one standard. Move through the house by raw material — or take a
-            curated set and save.
+          <h1 className="display-lg mt-6">The collections</h1>
+          <p className="lede mt-6 max-w-2xl">
+            Four families, one standard. Move through the house by raw material —
+            or take a curated set and save.
           </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/bundles" className="btn-outline px-6 py-3 text-xs">
-              Bundles & Sets
-            </Link>
-            <Link href="/shop" className="btn-gold px-6 py-3 text-xs">
-              Shop everything
-            </Link>
-          </div>
         </div>
       </section>
 
+      <div className="sticky-toolbar">
+        <div className="mx-auto flex max-w-7xl items-center gap-7 overflow-x-auto px-5 py-3.5">
+          {COLLECTIONS.map((c) => (
+            <Link
+              key={c.id}
+              href={`/collections#${c.id}`}
+              className="shrink-0 font-mono text-[10px] tracking-[0.16em] whitespace-nowrap text-faint uppercase transition-colors hover:text-ink"
+            >
+              {c.category}
+            </Link>
+          ))}
+          <Link
+            href="/bundles"
+            className="ml-auto shrink-0 font-mono text-[10px] tracking-[0.16em] whitespace-nowrap text-gold uppercase underline underline-offset-4"
+          >
+            Bundles & sets →
+          </Link>
+        </div>
+      </div>
+
       {groups.map((g, i) => (
-        <section
-          key={g.id}
-          id={g.id}
-          className={`scroll-mt-32 border-b border-line ${i % 2 === 1 ? "bg-surface" : ""}`}
-        >
-          <div className="mx-auto max-w-7xl px-5 py-16">
-            <div className="flex items-end justify-between gap-6">
+        <section key={g.id} id={g.id} className="scroll-mt-40 border-b border-line">
+          <div className="mx-auto max-w-7xl px-5 py-16 lg:py-20">
+            <div className="flex flex-wrap items-end justify-between gap-6 border-b border-line pb-8">
               <div>
-                <p className="eyebrow">{g.note}</p>
-                <h2 className="font-display mt-4 text-3xl font-semibold md:text-5xl">
-                  {g.name}
-                </h2>
+                <p className="eyebrow">
+                  0{i + 1} — {g.note}
+                </p>
+                <h2 className="display-lg mt-4">{g.name}</h2>
               </div>
-              <Link
-                href={`/shop?category=${g.category}`}
-                className="hidden shrink-0 text-[13px] font-bold tracking-[0.1em] text-gold uppercase md:block"
-              >
-                View all →
-              </Link>
+              <div className="flex flex-wrap items-center gap-7">
+                <p className="font-mono text-[10px] tracking-[0.16em] text-faint uppercase">
+                  {g.items.length} composition{g.items.length === 1 ? "" : "s"}
+                </p>
+                <Link href={`/shop?category=${g.category}`} className="link-cta">
+                  Shop {g.category} →
+                </Link>
+              </div>
             </div>
 
             {g.items.length === 0 ? (
-              <div className="card mt-8 p-10 text-center text-sm text-muted">
+              <p className="py-10 text-sm leading-7 text-muted">
                 This family is being composed — nothing to show yet.{" "}
-                <Link href="/shop" className="text-gold hover:underline">
+                <Link
+                  href="/shop"
+                  className="underline underline-offset-4 transition-colors hover:text-gold"
+                >
                   Browse the full collection
                 </Link>
                 .
-              </div>
+              </p>
             ) : (
-              <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <div className="mt-10 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {g.items.map((p) => (
                   <ProductCard key={p.id} product={serialize(p)} />
                 ))}

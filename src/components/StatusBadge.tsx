@@ -9,7 +9,7 @@ export function StatusBadge({ status }: { status: string }) {
           : "border-gold/50 bg-gold-soft text-gold";
   return (
     <span
-      className={`mt-1 inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase ${tone}`}
+      className={`mt-1 inline-block border px-2 py-0.5 font-mono text-[9px] tracking-[0.14em] uppercase ${tone}`}
     >
       {status}
     </span>

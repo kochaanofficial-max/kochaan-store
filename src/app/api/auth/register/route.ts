@@ -1,8 +1,16 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
+import { clientKey, rateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
+  if (!rateLimit(`register:${clientKey(req)}`, 5, 10 * 60 * 1000)) {
+    return NextResponse.json(
+      { ok: false, message: "Too many attempts. Please wait a few minutes." },
+      { status: 429 },
+    );
+  }
+
   const { name, email, password } = (await req.json()) as {
     name?: string;
     email?: string;

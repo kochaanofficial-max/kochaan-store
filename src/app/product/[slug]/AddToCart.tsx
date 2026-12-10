@@ -20,24 +20,24 @@ export function AddToCart({
   const [qty, setQty] = useState(1);
 
   return (
-    <div className="flex flex-1 items-center gap-3">
-      <div className="flex shrink-0 items-center rounded-[3px] border border-line">
+    <div className="flex flex-1 flex-wrap items-stretch gap-3">
+      <div className="flex items-center border border-line">
         <button
           type="button"
           aria-label="Decrease quantity"
           disabled={qty <= 1 || soldOut || busy}
           onClick={() => setQty((q) => Math.max(1, q - 1))}
-          className="flex size-10 items-center justify-center text-muted transition-colors hover:text-gold disabled:opacity-40"
+          className="flex size-11 items-center justify-center text-muted transition-colors hover:text-ink disabled:opacity-40"
         >
           <Minus className="size-3.5" />
         </button>
-        <span className="w-8 text-center text-sm font-bold tabular-nums">{qty}</span>
+        <span className="w-9 text-center font-mono text-sm tabular-nums">{qty}</span>
         <button
           type="button"
           aria-label="Increase quantity"
           disabled={qty >= max || soldOut || busy}
           onClick={() => setQty((q) => Math.min(max, q + 1))}
-          className="flex size-10 items-center justify-center text-muted transition-colors hover:text-gold disabled:opacity-40"
+          className="flex size-11 items-center justify-center text-muted transition-colors hover:text-ink disabled:opacity-40"
         >
           <Plus className="size-3.5" />
         </button>
@@ -61,7 +61,7 @@ export function AddToCart({
         className="btn-gold flex-1"
       >
         <ShoppingCart className="size-4" />
-        {soldOut ? "Sold out" : busy ? "Adding…" : "Add to Case"}
+        {soldOut ? "Sold out" : busy ? "Adding…" : "Add to case"}
       </button>
     </div>
   );

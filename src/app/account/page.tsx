@@ -7,7 +7,7 @@ import { signIn, signOut } from "next-auth/react";
 import { toast } from "sonner";
 import { Heart, Lock, Mail, Package, ShieldCheck, Sparkles, User as UserIcon } from "lucide-react";
 
-type Mode = "signin" | "register";
+type Mode = "signin" | "register" | "forgot";
 
 interface SessionUser {
   name?: string | null;
@@ -68,6 +68,18 @@ export default function AccountPage() {
     e.preventDefault();
     setBusy(true);
     try {
+      if (mode === "forgot") {
+        await fetch("/api/auth/forgot", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email }),
+        });
+        // Same answer whether the address exists or not.
+        toast.success("If that email has an account, a reset link is on its way.");
+        setMode("signin");
+        return;
+      }
+
       if (mode === "register") {
         const res = await fetch("/api/auth/register", {
           method: "POST",
@@ -123,9 +135,7 @@ export default function AccountPage() {
       <main className="mx-auto max-w-4xl px-5 py-16">
         <p className="eyebrow">The Inner Circle</p>
         <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
-          <h1 className="font-display text-4xl font-semibold md:text-5xl">
-            Welcome back, <span className="text-gold-gradient">{firstName}</span>
-          </h1>
+          <h1 className="display-lg">Welcome back, {firstName}.</h1>
           <button
             type="button"
             onClick={handleSignOut}
@@ -218,25 +228,33 @@ export default function AccountPage() {
   return (
     <main className="mx-auto max-w-md px-5 py-20">
       <p className="eyebrow text-center">The Inner Circle</p>
-      <h1 className="font-display mt-5 text-4xl font-semibold text-center">
-        {mode === "signin" ? "Sign in" : "Create account"}
+      <h1 className="display-lg mt-6 text-center">
+        {mode === "signin"
+          ? "Sign in."
+          : mode === "register"
+            ? "Create an account."
+            : "Reset your password."}
       </h1>
       <div className="gold-rule mx-auto mt-6 w-24" />
       <p className="mt-5 text-center text-sm text-muted">
-        Sync your case, wishlist and orders across devices.
+        {mode === "forgot"
+          ? "Enter your email and we will send a link to set a new password."
+          : "Sync your case, wishlist and orders across devices."}
       </p>
 
-      <div className="mt-9 flex rounded-full border border-line p-1">
+      <div className="mt-9 flex gap-8 border-b border-line">
         {(["signin", "register"] as Mode[]).map((m) => (
           <button
             key={m}
             type="button"
             onClick={() => setMode(m)}
-            className={`flex-1 rounded-full py-2.5 text-xs font-bold transition-colors ${
-              mode === m ? "bg-gold text-gold-fg" : "text-muted hover:text-ink"
+            className={`-mb-px border-b pb-3 font-mono text-[10px] tracking-[0.18em] uppercase transition-colors ${
+              mode === m
+                ? "border-ink text-ink"
+                : "border-transparent text-faint hover:text-ink"
             }`}
           >
-            {m === "signin" ? "Sign In" : "Create Account"}
+            {m === "signin" ? "Sign in" : "Create account"}
           </button>
         ))}
       </div>
@@ -272,6 +290,7 @@ export default function AccountPage() {
           </div>
         </label>
 
+        {mode !== "forgot" && (
         <label className="block">
           <span className="eyebrow">Password</span>
           <div className="field mt-2 flex items-center gap-3 !py-0">
@@ -287,11 +306,30 @@ export default function AccountPage() {
             />
           </div>
         </label>
+        )}
 
         <button type="submit" disabled={busy} className="btn-gold w-full">
-          {busy ? "One moment…" : mode === "signin" ? "Sign In" : "Create My Account"}
+          {busy
+            ? "One moment…"
+            : mode === "signin"
+              ? "Sign In"
+              : mode === "register"
+                ? "Create My Account"
+                : "Send reset link"}
         </button>
       </form>
+
+      {mode === "signin" && (
+        <p className="mt-4 text-center text-xs text-faint">
+          <button
+            type="button"
+            onClick={() => setMode("forgot")}
+            className="text-muted underline underline-offset-4 transition-colors hover:text-gold"
+          >
+            Forgot your password?
+          </button>
+        </p>
+      )}
 
       <p className="mt-6 text-center text-xs text-faint">
         {mode === "signin" ? "No account yet?" : "Already a member?"}{" "}

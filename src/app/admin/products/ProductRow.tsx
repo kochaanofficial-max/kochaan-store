@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { Pencil } from "lucide-react";
 import { formatPrice } from "@/lib/money";
 import { ProductImage } from "@/components/ProductCard";
 
@@ -51,7 +53,6 @@ export function ProductRow({ product }: { product: AdminProduct }) {
   return (
     <div className="card p-5">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-        {/* thumbnail */}
         <ProductImage
           imageKey={product.imageKey}
           alt={product.name}
@@ -59,7 +60,6 @@ export function ProductRow({ product }: { product: AdminProduct }) {
           className="size-16 shrink-0 rounded-[3px] border border-line"
         />
 
-        {/* name + meta */}
         <div className="min-w-48 flex-1">
           <p className="text-sm font-bold">
             {product.name}
@@ -84,7 +84,6 @@ export function ProductRow({ product }: { product: AdminProduct }) {
           </p>
         </div>
 
-        {/* price */}
         <label className="flex items-center gap-2">
           <span className="text-[10px] font-bold tracking-wider text-faint uppercase">Price $</span>
           <input
@@ -100,11 +99,11 @@ export function ProductRow({ product }: { product: AdminProduct }) {
               if (e.key === "Enter") (e.target as HTMLInputElement).blur();
             }}
             inputMode="numeric"
+            aria-label={`Price for ${product.name}`}
             className="field w-24 !px-2.5 !py-1.5"
           />
         </label>
 
-        {/* stock */}
         <label className="flex items-center gap-2">
           <span className="text-[10px] font-bold tracking-wider text-faint uppercase">Stock</span>
           <input
@@ -120,13 +119,15 @@ export function ProductRow({ product }: { product: AdminProduct }) {
               if (e.key === "Enter") (e.target as HTMLInputElement).blur();
             }}
             inputMode="numeric"
+            aria-label={`Stock for ${product.name}`}
             className={`field w-20 !px-2.5 !py-1.5 ${
-              product.stock === 0 ? "!border-red-600 text-red-700 dark:!border-red-400 dark:text-red-300" : ""
+              product.stock === 0
+                ? "!border-red-600 text-red-700 dark:!border-red-400 dark:text-red-300"
+                : ""
             }`}
           />
         </label>
 
-        {/* toggles */}
         <button
           type="button"
           disabled={busy}
@@ -163,6 +164,14 @@ export function ProductRow({ product }: { product: AdminProduct }) {
         >
           {product.isBestSeller ? "Best ✓" : "Best"}
         </button>
+
+        <Link
+          href={`/admin/products/${product.id}`}
+          className="flex items-center gap-1.5 rounded-full border border-line px-4 py-1.5 text-xs font-bold text-muted transition-colors hover:border-gold hover:text-gold"
+        >
+          <Pencil className="size-3.5" />
+          Edit
+        </Link>
 
         <span className="text-xs font-bold">{formatPrice(product.priceCents)}</span>
       </div>

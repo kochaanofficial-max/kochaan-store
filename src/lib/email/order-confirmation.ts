@@ -49,7 +49,7 @@ export function orderConfirmationHtml(d: ConfirmationData): string {
       <table role="presentation" width="100%" style="max-width:520px;background:#0d0d0f;border:1px solid rgba(255,255,255,.1);border-radius:16px" cellpadding="0" cellspacing="0">
         <tr><td style="padding:32px">
           <div style="font-size:22px;font-weight:800;letter-spacing:.12em;color:#f3ede6">KOCH<span style="color:#d9b45c">AAN</span></div>
-          <div style="color:#6b6b70;font-size:12px;letter-spacing:.18em;margin-top:4px">SHOP SMART · LIVE BETTER</div>
+          <div style="color:#6b6b70;font-size:12px;letter-spacing:.18em;margin-top:4px">PARFUME · SMALL BATCHES</div>
 
           <h1 style="color:#f3ede6;font-size:19px;font-weight:700;margin:28px 0 4px">Thank you, ${esc(d.shippingName.split(" ")[0])}.</h1>
           <p style="color:#8a8a8f;font-size:14px;line-height:1.5;margin:0 0 6px">Your order is confirmed and reserved. We'll notify you the moment it leaves the atelier.</p>

@@ -21,16 +21,14 @@ export default async function WishlistPage() {
 
   return (
     <main className="mx-auto max-w-7xl px-5 py-16">
-      <p className="eyebrow">Saved</p>
-      <h1 className="font-display mt-4 text-4xl font-semibold md:text-5xl">
-        Your <span className="text-gold-gradient">Wishlist</span>
-      </h1>
-      <p className="mt-3 text-sm text-muted">
+      <p className="kicker">Saved</p>
+      <h1 className="display-lg mt-7">Your wishlist.</h1>
+      <p className="mt-4 font-mono text-[10px] tracking-[0.16em] text-muted uppercase">
         {items.length} saved composition{items.length === 1 ? "" : "s"}
       </p>
 
       {items.length === 0 ? (
-        <div className="card mt-14 p-14 text-center">
+        <div className="mt-14 border-y border-line py-16 text-center">
           <p className="text-sm text-muted">
             Nothing saved yet. Tap the heart on any fragrance to keep it here.
           </p>
@@ -39,7 +37,7 @@ export default async function WishlistPage() {
           </Link>
         </div>
       ) : (
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="mt-10 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {items.map((p) => (
             <div key={p.id} className="relative">
               <ProductCard product={p} />
@@ -57,9 +55,9 @@ export default async function WishlistPage() {
       )}
 
       {items.length > 0 && (
-        <p className="mt-8 text-xs text-faint">
+        <p className="mt-8 font-mono text-[10px] tracking-[0.16em] text-faint uppercase">
           Total value ·{" "}
-          <span className="font-bold text-gold">
+          <span className="text-gold">
             {formatPrice(items.reduce((s, p) => s + p.priceCents, 0))}
           </span>
         </p>

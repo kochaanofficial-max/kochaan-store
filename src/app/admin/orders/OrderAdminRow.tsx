@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -14,6 +15,7 @@ interface AdminOrder {
   status: OrderStatus;
   totalCents: number;
   carrier?: string | null;
+  trackingNumber?: string | null;
   createdAt: string;
   shipping: string;
   lines: { id: string; qty: number; name: string }[];
@@ -61,8 +63,12 @@ export function OrderAdminRow({ order }: { order: AdminOrder }) {
         <div className="min-w-40 flex-1">
           <p className="text-sm font-bold">{order.number}</p>
           <p className="mt-0.5 text-xs text-muted">
-            {order.email} · {new Date(order.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
-            {order.carrier === "express" ? " · Express" : " · Standard"}
+            {order.email} ·{" "}
+            {new Date(order.createdAt).toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+            })}
+            {order.trackingNumber ? ` · ${order.trackingNumber}` : ""}
           </p>
         </div>
 
@@ -78,6 +84,12 @@ export function OrderAdminRow({ order }: { order: AdminOrder }) {
           >
             {open ? "Hide" : "Details"}
           </button>
+          <Link
+            href={`/admin/orders/${order.id}`}
+            className="rounded-full border border-line px-4 py-1.5 text-xs font-bold text-muted transition-colors hover:border-gold hover:text-gold"
+          >
+            Open →
+          </Link>
           {next && (
             <button
               type="button"
@@ -96,9 +108,7 @@ export function OrderAdminRow({ order }: { order: AdminOrder }) {
           <div>
             <p className="eyebrow">Ship to</p>
             <p className="mt-2 text-sm leading-7 text-muted">{order.shipping}</p>
-            <p className="eyebrow mt-4">
-              Items
-            </p>
+            <p className="eyebrow mt-4">Items</p>
             <ul className="mt-2 space-y-1.5 text-sm text-muted">
               {order.lines.map((l) => (
                 <li key={l.id}>

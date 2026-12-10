@@ -1,78 +1,87 @@
 import Link from "next/link";
-import { Instagram, Facebook, Twitter } from "lucide-react";
+import { SUPPORT_EMAIL } from "@/lib/site";
 import { LogoFull } from "./Brand";
 import { NewsletterForm } from "./NewsletterForm";
 
 const COLUMNS = [
   {
-    title: "Quick Shop",
+    title: "Index",
     links: [
-      { href: "/shop", label: "All Fragrances" },
+      { href: "/shop", label: "All fragrances" },
       { href: "/shop?category=Oud", label: "Oud" },
-      { href: "/shop?category=Attar", label: "Attars" },
-      { href: "/shop?category=Extrait", label: "Extraits" },
+      { href: "/shop?category=Rose", label: "Rose" },
+      { href: "/shop?category=Attar", label: "Attar" },
+      { href: "/shop?category=Extrait", label: "Extrait" },
+      { href: "/collections", label: "Collections" },
+      { href: "/bundles", label: "Bundles & sets" },
     ],
   },
   {
-    title: "Customer Support",
+    title: "Support",
     links: [
-      { href: "/orders", label: "Track My Order" },
-      { href: "/about#shipping", label: "Shipping & Returns" },
-      { href: "/about#contact", label: "Contact Us" },
+      { href: "/orders", label: "Track my order" },
+      { href: "/about#shipping", label: "Shipping & returns" },
+      { href: "/about#contact", label: "Contact" },
+      { href: `mailto:${SUPPORT_EMAIL}`, label: "Email us" },
       { href: "/about#faq", label: "FAQs" },
     ],
   },
   {
-    title: "Know More",
+    title: "The maison",
     links: [
-      { href: "/about", label: "About Us" },
-      { href: "/account", label: "My Account" },
+      { href: "/about", label: "About us" },
+      { href: "/collections", label: "Collections" },
+      { href: "/account", label: "My account" },
       { href: "/wishlist", label: "Wishlist" },
-      { href: "/orders", label: "Order History" },
+      { href: "/orders", label: "Order history" },
     ],
   },
 ] as const;
 
-const PAYMENTS = ["VISA", "Mastercard", "Amex", "Apple Pay", "PayPal", "Stripe"];
+const PAYMENTS = ["Visa", "Mastercard", "Amex", "Apple Pay", "Stripe"];
+
+const LEGAL = [
+  { href: "/shipping", label: "Shipping" },
+  { href: "/returns", label: "Returns" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
+];
 
 export function Footer() {
   return (
-    <footer className="border-t border-line bg-surface">
-      {/* newsletter */}
-      <div className="border-b border-line">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-5 py-14 lg:flex-row lg:items-center">
+    <footer className="border-t border-line">
+      {/* private list */}
+      <div className="border-b border-line bg-surface">
+        <div className="mx-auto grid max-w-7xl gap-8 px-5 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
           <div>
-            <h2 className="font-display text-3xl font-semibold md:text-4xl">
-              Subscribe to get <span className="text-gold-gradient">10% off</span>
-            </h2>
-            <p className="mt-2 text-sm text-muted">
-              New releases, atelier notes and private offers — no noise.
+            <p className="eyebrow">The private list</p>
+            <h2 className="display-lg mt-5">Ten percent, on the house.</h2>
+            <p className="mt-4 max-w-md text-sm leading-7 text-muted">
+              New releases, atelier notes and private offers. No more than two
+              letters a month.
             </p>
           </div>
           <NewsletterForm />
         </div>
       </div>
 
-      {/* columns */}
-      <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 md:grid-cols-2 lg:grid-cols-5">
-        <div className="lg:col-span-2">
+      {/* index columns */}
+      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
+        <div>
           <LogoFull className="w-32" />
-          <p className="mt-5 max-w-sm text-sm leading-7 text-muted">
-            Rare ouds, Taif rose attars and signature extraits — hand-filled, wax-sealed and
-            numbered before they reach you.
+          <p className="mt-6 max-w-xs text-sm leading-7 text-muted">
+            Rare ouds, Taif rose attars and signature extraits — distilled
+            slowly, filled and numbered by hand.
           </p>
-          <div className="mt-6 flex gap-3">
-            {[Instagram, Facebook, Twitter].map((Icon, i) => (
-              <a
-                key={i}
-                href="#"
-                aria-label="Social link"
-                className="flex size-9 items-center justify-center rounded-full border border-line text-muted transition-colors hover:border-gold hover:text-gold"
-              >
-                <Icon className="size-4" />
-              </a>
-            ))}
-          </div>
+          <a
+            href={`mailto:${SUPPORT_EMAIL}`}
+            className="mt-5 inline-block font-mono text-[10px] tracking-[0.14em] text-gold uppercase underline underline-offset-4 transition-opacity hover:opacity-70"
+          >
+            {SUPPORT_EMAIL}
+          </a>
+          <p className="mt-6 font-mono text-[9px] tracking-[0.24em] text-faint uppercase">
+            Lahore · est. in small batches
+          </p>
         </div>
 
         {COLUMNS.map((col) => (
@@ -83,7 +92,7 @@ export function Footer() {
                 <li key={l.label}>
                   <Link
                     href={l.href}
-                    className="text-sm text-muted transition-colors hover:text-gold"
+                    className="text-sm text-muted transition-colors hover:text-ink"
                   >
                     {l.label}
                   </Link>
@@ -94,17 +103,45 @@ export function Footer() {
         ))}
       </div>
 
+      {/* watermark wordmark */}
+      <div className="border-t border-line">
+        <p
+          aria-hidden="true"
+          className="font-display mx-auto max-w-7xl overflow-hidden px-5 py-6 text-center leading-none font-medium tracking-[0.02em] text-ink opacity-[0.08] select-none dark:opacity-[0.12]"
+          style={{ fontSize: "clamp(3.2rem, 16vw, 12rem)" }}
+        >
+          KOCHAAN
+        </p>
+      </div>
+
       {/* bottom bar */}
       <div className="border-t border-line">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 px-5 py-6 md:flex-row">
-          <p className="text-xs text-faint">
-            © {new Date().getFullYear()} KOCHAAN · Shop Smart. Live Better.
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-5 py-6 md:flex-row">
+          <p className="font-mono text-[9px] tracking-[0.14em] text-faint uppercase">
+            © {new Date().getFullYear()} KOCHAAN · Parfume ·{" "}
+            <a
+              href={`mailto:${SUPPORT_EMAIL}`}
+              className="transition-colors hover:text-gold"
+            >
+              {SUPPORT_EMAIL}
+            </a>
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-2">
+          <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            {LEGAL.map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                className="font-mono text-[9px] tracking-[0.14em] text-faint uppercase transition-colors hover:text-gold"
+              >
+                {l.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
             {PAYMENTS.map((p) => (
               <span
                 key={p}
-                className="rounded-[2px] border border-line px-2.5 py-1 text-[9px] font-bold tracking-[0.12em] text-faint uppercase"
+                className="font-mono text-[9px] tracking-[0.14em] text-faint uppercase"
               >
                 {p}
               </span>

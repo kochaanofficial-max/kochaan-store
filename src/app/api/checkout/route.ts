@@ -3,8 +3,14 @@ import { Prisma } from "@prisma/client";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
 import { getStripe } from "@/lib/stripe";
-import { nextOrderNumber } from "@/lib/fulfillment";
+import {
+  nextOrderNumber,
+  releaseOrderStock,
+  reserveUnits,
+  expireStaleReservations,
+} from "@/lib/fulfillment";
 import { originFromRequest } from "@/lib/origin";
+import { clientKey, rateLimit } from "@/lib/rate-limit";
 import { shippingCentsFor, TAX_RATE } from "@/lib/money";
 
 interface Body {
@@ -19,12 +25,34 @@ interface Body {
   couponCode?: string;
 }
 
+/** Out of stock raised inside the reservation transaction. */
+class StockConflict extends Error {
+  constructor(
+    readonly productName: string,
+    readonly left: number,
+  ) {
+    super(`Not enough stock for ${productName}`);
+  }
+}
+
+const MAX_QTY_PER_LINE = 10;
+
 export async function POST(req: Request) {
   // Stripe redirects must return to the origin the shopper actually used;
   // NEXT_PUBLIC_APP_URL is inlined at build time and would send them to
   // whatever host the build ran on.
   const origin = originFromRequest(req);
-  const body = (await req.json()) as Body;
+
+  // Each accepted checkout reserves real stock and writes a row. Without a cap
+  // a script could fill the order table and hold every bottle for 30 minutes.
+  if (!rateLimit(`checkout:${clientKey(req)}`, 6, 10 * 60 * 1000)) {
+    return NextResponse.json(
+      { ok: false, message: "Too many checkout attempts. Please wait a few minutes." },
+      { status: 429 },
+    );
+  }
+
+  const body = (await req.json().catch(() => ({}))) as Body;
 
   // ── validate address
   const required: (keyof Body)[] = ["email", "fullName", "line1", "city", "postal", "country"];
@@ -56,18 +84,32 @@ export async function POST(req: Request) {
       /* ignore */
     }
   }
+
+  // The cart lives in a cookie, so it is client-controlled. Clamp every line
+  // before it reaches the maths: a negative or fractional qty would otherwise
+  // create a negative subtotal (a free order) or a stock increment.
+  lines = lines
+    .filter((l) => l && typeof l.productId === "string")
+    .map((l) => ({
+      productId: l.productId,
+      qty: Math.min(MAX_QTY_PER_LINE, Math.max(1, Math.trunc(Number(l.qty) || 1))),
+      engraving: typeof l.engraving === "string" ? l.engraving.slice(0, 60) : undefined,
+    }));
+
   if (lines.length === 0) {
     return NextResponse.json({ ok: false, message: "Cart is empty" }, { status: 400 });
   }
 
-  // ── load products + validate stock
+  // ── load products
   const products = await prisma.product.findMany({
     where: { id: { in: lines.map((l) => l.productId) } },
   });
   const byId = new Map(products.map((p) => [p.id, p]));
   for (const l of lines) {
     const p = byId.get(l.productId);
-    if (!p) return NextResponse.json({ ok: false, message: "Unknown product in cart" }, { status: 400 });
+    if (!p || !p.isActive) {
+      return NextResponse.json({ ok: false, message: "Unknown product in cart" }, { status: 400 });
+    }
     if (p.stock < l.qty) {
       return NextResponse.json(
         { ok: false, message: `Only ${p.stock} left of ${p.name}` },
@@ -104,48 +146,78 @@ export async function POST(req: Request) {
   const tax = Math.round((subtotal - discount) * TAX_RATE);
   const total = subtotal - discount + shipping + tax;
 
-  // ── create order (PENDING), linked to the signed-in user if there is one
+  // ── give abandoned checkouts their units back before taking new ones
+  await expireStaleReservations().catch(() => {});
+
   const session = await auth();
-  const createOrder = (number: string) =>
-    prisma.order.create({
-      data: {
-        number,
-        email: body.email,
-        userId: session?.user?.id,
-        status: "PENDING",
-        subtotalCents: subtotal,
-        discountCents: discount,
-        shippingCents: shipping,
-        taxCents: tax,
-        totalCents: total,
-        couponCode,
-        shippingName: body.fullName,
-        shippingLine1: body.line1,
-        shippingCity: body.city,
-        shippingPostal: body.postal,
-        shippingCountry: body.country,
-        shippingPhone: body.phone,
-        carrier: body.carrier,
-        timeline: { create: { status: "PENDING", note: "Order created" } },
-        lines: {
-          create: lines.map((l) => ({
-            productId: l.productId,
-            qty: l.qty,
-            unitPriceCents: byId.get(l.productId)!.priceCents,
-            engraving: l.engraving,
-          })),
+
+  // ── reserve stock + create the PENDING order in one transaction
+  const reserveAndCreate = (number: string) =>
+    prisma.$transaction(async (tx) => {
+      // Atomic, conditional decrement per line: the database decides who gets
+      // the last bottle, so two simultaneous buyers can never both win.
+      for (const l of lines) {
+        const ok = await reserveUnits(tx, l.productId, l.qty);
+        if (!ok) {
+          const p = byId.get(l.productId)!;
+          throw new StockConflict(p.name, p.stock);
+        }
+      }
+
+      return tx.order.create({
+        data: {
+          number,
+          email: body.email,
+          userId: session?.user?.id,
+          status: "PENDING",
+          stockReserved: true,
+          subtotalCents: subtotal,
+          discountCents: discount,
+          shippingCents: shipping,
+          taxCents: tax,
+          totalCents: total,
+          couponCode,
+          shippingName: body.fullName,
+          shippingLine1: body.line1,
+          shippingCity: body.city,
+          shippingPostal: body.postal,
+          shippingCountry: body.country,
+          shippingPhone: body.phone,
+          carrier: body.carrier,
+          timeline: { create: { status: "PENDING", note: "Order created — stock reserved" } },
+          lines: {
+            create: lines.map((l) => ({
+              productId: l.productId,
+              qty: l.qty,
+              unitPriceCents: byId.get(l.productId)!.priceCents,
+              engraving: l.engraving,
+            })),
+          },
         },
-      },
+      });
     });
 
   // Order numbers are unique: two concurrent checkouts can draw the same
   // KCH-#### from nextOrderNumber(), so retry with the next number on a
-  // unique-constraint collision instead of failing the checkout.
-  let order: Awaited<ReturnType<typeof createOrder>> | null = null;
+  // unique-constraint collision. The rollback also returns the reserved stock,
+  // so a retry starts from a clean shelf.
+  let order: Awaited<ReturnType<typeof reserveAndCreate>> | null = null;
   for (let attempt = 1; attempt <= 3 && order === null; attempt++) {
     try {
-      order = await createOrder(await nextOrderNumber());
+      order = await reserveAndCreate(await nextOrderNumber());
     } catch (err) {
+      if (err instanceof StockConflict) {
+        return NextResponse.json(
+          {
+            ok: false,
+            message:
+              err.left > 0
+                ? `Only ${err.left} left of ${err.productName}. Please update your cart.`
+                : `${err.productName} just sold out. Please update your cart.`,
+          },
+          { status: 409 },
+        );
+      }
       const collision =
         err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002";
       if (!collision || attempt === 3) throw err;
@@ -156,63 +228,100 @@ export async function POST(req: Request) {
   // ── Stripe or mock
   const stripe = getStripe();
   if (stripe) {
-    const session = await stripe.checkout.sessions.create({
-      mode: "payment",          customer_email: order.email,
-      line_items: [
-        ...lines.map((l) => {
-          const p = byId.get(l.productId)!;
-          return {
-            price_data: {
-              currency: "usd",
-              product_data: { name: p.name, description: `${p.sizeMl} ml · ${p.concentration}` },
-              unit_amount: p.priceCents,
-            },
-            quantity: l.qty,
-          };
-        }),
-        ...(discount > 0
-          ? [
-              {
-                price_data: {
-                  currency: "usd",
-                  product_data: { name: `Discount (${couponCode})` },
-                  unit_amount: -discount,
-                },
-                quantity: 1,
+    try {
+      const checkoutSession = await stripe.checkout.sessions.create({
+        mode: "payment",
+        customer_email: order.email,
+        // Stripe expires the session on its own; the app releases the units on
+        // the same clock (checkout.session.expired + the lazy sweeper).
+        expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
+        line_items: [
+          ...lines.map((l) => {
+            const p = byId.get(l.productId)!;
+            return {
+              price_data: {
+                currency: "cad",
+                product_data: { name: p.name, description: `${p.sizeMl} ml · ${p.concentration}` },
+                unit_amount: p.priceCents,
               },
-            ]
-          : []),
-        ...(shipping > 0
-          ? [
-              {
-                price_data: {
-                  currency: "usd",
-                  product_data: { name: "Shipping" },
-                  unit_amount: shipping,
+              quantity: l.qty,
+            };
+          }),
+          ...(discount > 0
+            ? [
+                {
+                  price_data: {
+                    currency: "cad",
+                    product_data: { name: `Discount (${couponCode})` },
+                    unit_amount: -discount,
+                  },
+                  quantity: 1,
                 },
-                quantity: 1,
-              },
-            ]
-          : []),
-        ...(tax > 0
-          ? [
-              {
-                price_data: {
-                  currency: "usd",
-                  product_data: { name: "Tax" },
-                  unit_amount: tax,
+              ]
+            : []),
+          ...(shipping > 0
+            ? [
+                {
+                  price_data: {
+                    currency: "cad",
+                    product_data: { name: "Shipping" },
+                    unit_amount: shipping,
+                  },
+                  quantity: 1,
                 },
-                quantity: 1,
-              },
-            ]
-          : []),
-      ],
-      metadata: { orderId: order.id },
-      success_url: `${origin}/checkout/success?order=${order.number}&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/checkout?cancelled=1`,
-    });
+              ]
+            : []),
+          ...(tax > 0
+            ? [
+                {
+                  price_data: {
+                    currency: "cad",
+                    product_data: { name: "Tax" },
+                    unit_amount: tax,
+                  },
+                  quantity: 1,
+                },
+              ]
+            : []),
+        ],
+        metadata: { orderId: order.id },
+        success_url: `${origin}/checkout/success?order=${order.number}&session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${origin}/checkout?cancelled=1`,
+      });
 
-    return NextResponse.json({ ok: true, url: session.url, orderNumber: order.number });
+      return NextResponse.json({
+        ok: true,
+        url: checkoutSession.url,
+        orderNumber: order.number,
+      });
+    } catch (err) {
+      // Payment page could not be created: put the units back at once instead
+      // of holding them until the sweeper runs.
+      console.error("[checkout] stripe session failed:", err);
+      await releaseOrderStock(order.id, "Payment page failed — reservation released").catch(
+        () => {},
+      );
+      await prisma.order
+        .updateMany({ where: { id: order.id, status: "PENDING" }, data: { status: "CANCELLED" } })
+        .catch(() => {});
+      return NextResponse.json(
+        { ok: false, message: "Could not start the card payment. Please try again." },
+        { status: 502 },
+      );
+    }
+  }
+
+  // A live site must never fall back to the mock payment page: that would let
+  // anyone complete an order without paying.
+  if (process.env.NODE_ENV === "production") {
+    await releaseOrderStock(order.id, "Payments unavailable — reservation released").catch(() => {});
+    return NextResponse.json(
+      {
+        ok: false,
+        message: "Card payments are not available right now. Please email us to order.",
+      },
+      { status: 503 },
+    );
   }
 
   // mock mode: no Stripe key -> return local mock URL

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { prisma } from "@/lib/db";
-import { markOrderPaid } from "@/lib/fulfillment";
+import { markOrderPaid, releaseOrderStock } from "@/lib/fulfillment";
 
 const secret = process.env.STRIPE_WEBHOOK_SECRET ?? "";
 
@@ -28,6 +28,20 @@ export async function POST(req: Request) {
     const orderId = session.metadata?.orderId;
     if (orderId) {
       await markOrderPaid(orderId, session.payment_intent as string | undefined);
+    }
+  }
+
+  // The shopper closed the Stripe page without paying. Give the reserved units
+  // back now instead of waiting for the sweeper.
+  if (event.type === "checkout.session.expired") {
+    const session = event.data.object as Stripe.Checkout.Session;
+    const orderId = session.metadata?.orderId;
+    if (orderId) {
+      await releaseOrderStock(orderId, "Checkout expired — reservation released");
+      await prisma.order.updateMany({
+        where: { id: orderId, status: "PENDING" },
+        data: { status: "CANCELLED" },
+      });
     }
   }
 

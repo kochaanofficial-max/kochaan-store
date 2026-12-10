@@ -125,7 +125,7 @@ export default function CartPage() {
                     type="button"
                     aria-label="Decrease quantity"
                     onClick={() => update(l.productId, l.qty - 1)}
-                    className="flex size-7 items-center justify-center rounded-full border border-line text-muted transition-colors hover:border-gold hover:text-gold"
+                    className="flex size-7 items-center justify-center border border-line text-muted transition-colors hover:border-gold hover:text-gold"
                   >
                     <Minus className="size-3" />
                   </button>
@@ -134,7 +134,7 @@ export default function CartPage() {
                     type="button"
                     aria-label="Increase quantity"
                     onClick={() => update(l.productId, l.qty + 1)}
-                    className="flex size-7 items-center justify-center rounded-full border border-line text-muted transition-colors hover:border-gold hover:text-gold"
+                    className="flex size-7 items-center justify-center border border-line text-muted transition-colors hover:border-gold hover:text-gold"
                   >
                     <Plus className="size-3" />
                   </button>

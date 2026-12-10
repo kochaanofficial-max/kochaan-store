@@ -16,16 +16,14 @@ export default function Error({
   }, [error]);
 
   return (
-    <main className="mx-auto flex min-h-[60vh] max-w-2xl flex-col items-center justify-center px-5 py-24 text-center">
-      <p className="eyebrow">Something went wrong</p>
-      <h1 className="font-display mt-6 text-4xl font-semibold md:text-5xl">
-        The atelier <span className="text-gold-gradient">stumbled</span>
-      </h1>
-      <p className="mt-5 text-sm leading-8 text-muted">
-        An unexpected error occurred. Nothing in your bag was lost — retry, or head back to
-        the collection.
+    <main className="mx-auto max-w-7xl px-5 py-24 lg:py-32">
+      <p className="kicker">Something went wrong</p>
+      <h1 className="display-hero mt-8 max-w-3xl">The atelier stumbled.</h1>
+      <p className="mt-8 max-w-md text-sm leading-8 text-muted">
+        An unexpected error occurred. Nothing in your case was lost — try again,
+        or head back to the collection.
       </p>
-      <div className="mt-9 flex flex-wrap justify-center gap-4">
+      <div className="mt-10 flex flex-wrap items-center gap-4">
         <button type="button" onClick={reset} className="btn-gold">
           Try again
         </button>

@@ -2,9 +2,9 @@ export function formatPrice(cents: number): string {
   // Whole-dollar prices stay clean ($289); anything with cents shows both
   // digits ($642.60, never $642.6) so the amount shown equals the amount paid.
   const hasCents = cents % 100 !== 0;
-  return new Intl.NumberFormat("en-US", {
+  return new Intl.NumberFormat("en-CA", {
     style: "currency",
-    currency: "USD",
+    currency: "CAD",
     minimumFractionDigits: hasCents ? 2 : 0,
     maximumFractionDigits: 2,
   }).format(cents / 100);

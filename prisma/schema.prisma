@@ -1,19 +1,20 @@
-// Production schema — provider "postgresql" (Neon on Vercel).
+// Production schema — provider "mysql" (Hostinger shared hosting, hPanel).
 // Local development derives prisma/schema.dev.prisma (sqlite) from this file:
 //   npm run dev      → regenerates the dev schema + sqlite client
 //   npm run db:push  → pushes this schema's dev twin to file:./dev.db
-// Keep this provider line as "postgresql"; scripts/make-dev-schema.mjs
-// rewrites it to "sqlite" for the generated dev copy.
+// Keep this provider line as "mysql"; scripts/make-dev-schema.mjs rewrites it
+// to "sqlite" (and strips the MySQL-only @db.* types) for the dev copy.
+//
+// MySQL stores a plain String as VARCHAR(191), so long free text fields carry
+// an explicit @db.Text — otherwise product descriptions and reviews would be
+// silently truncated (or rejected) by the database.
 
 generator client {
-  provider        = "prisma-client-js"
-  // Required by the deployed Worker: workerd cannot run Prisma's binary query
-  // engine, so src/lib/db.ts passes a pg driver adapter when running there.
-  previewFeatures = ["driverAdapters"]
+  provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
@@ -59,7 +60,7 @@ model Product {
   slug        String   @unique
   name        String
   subtitle    String?
-  description String
+  description String @db.Text
   category    String // Oud | Rose | Attar | Extrait
   concentration String // Eau de Parfum | Extrait de Parfum | ...
   priceCents  Int // store money in minor units — never floats
@@ -90,11 +91,24 @@ model Review {
   author    String
   rating    Int // 1–5
   title     String?
-  body      String
+  body      String @db.Text
   verified  Boolean  @default(false) // reviewer actually bought the product
   createdAt DateTime @default(now())
 
   @@unique([productId, userId]) // one review per customer per product
+}
+
+// Single-use password-reset link. Only a SHA-256 hash of the token is stored,
+// so a database read cannot be replayed to take over an account.
+model PasswordReset {
+  id        String    @id @default(cuid())
+  email     String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([email])
 }
 
 model Wishlist {
@@ -154,6 +168,11 @@ model Order {
   shippingCountry String
   shippingPhone   String?
   carrier     String?   // standard | express
+  trackingNumber String? // carrier tracking reference shared with the customer
+  // Stock is taken out when the order is created (a reservation), not when it
+  // is paid. This flag says the units are already deducted, so payment must not
+  // deduct them again and cancel/refund/expiry must put them back exactly once.
+  stockReserved Boolean @default(false)
   stripePaymentIntentId String?
   timeline    OrderEvent[]
   lines       OrderLine[]
@@ -176,7 +195,7 @@ model OrderEvent {
   orderId   String
   order     Order    @relation(fields: [orderId], references: [id])
   status    OrderStatus
-  note      String?
+  note      String? @db.Text
   createdAt DateTime @default(now())
 }
 

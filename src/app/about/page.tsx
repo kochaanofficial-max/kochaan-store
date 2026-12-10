@@ -1,9 +1,13 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { formatPrice } from "@/lib/money";
+import { SUPPORT_EMAIL } from "@/lib/site";
 import { ProductCard } from "@/components/ProductCard";
 
 export const metadata = { title: "The Atelier" };
+
+// Reads the catalogue for the closing shelf — never at build time.
+export const dynamic = "force-dynamic";
 
 const VALUES = [
   {
@@ -29,24 +33,16 @@ export default async function AboutPage() {
 
   return (
     <main>
-      <section className="relative overflow-hidden border-b border-line">
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(65% 70% at 30% 30%, var(--gold-soft), transparent 70%)",
-          }}
-        />
-        <div className="relative mx-auto max-w-3xl px-5 py-24 text-center">
-          <p className="eyebrow">The Atelier</p>
-          <h1 className="font-display mt-6 text-4xl leading-[1.05] font-semibold md:text-6xl">
-            Composed slowly. <span className="text-gold-gradient">Worn proudly.</span>
-          </h1>
-          <div className="gold-rule mx-auto mt-8 w-40" />
-          <p className="mx-auto mt-7 max-w-xl text-sm leading-8 text-muted">
-            KOCHAAN sources oud directly from distillers in Southeast Asia and roses from the
-            fields of Taif. Every flacon is filled, sealed and numbered by hand before it
-            reaches you.
+      <section className="page-hero">
+        <div className="mx-auto grid max-w-7xl gap-8 px-5 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-end lg:py-20">
+          <div>
+            <p className="kicker">The atelier — Lahore</p>
+            <h1 className="display-lg mt-7">Composed slowly. Worn proudly.</h1>
+          </div>
+          <p className="max-w-xl text-sm leading-8 text-muted">
+            KOCHAAN sources oud directly from distillers in Southeast Asia and roses
+            from the fields of Taif. Every flacon is filled, sealed and numbered by
+            hand before it reaches you.
           </p>
         </div>
       </section>
@@ -168,8 +164,8 @@ export default async function AboutPage() {
             a bot, will answer within one business day.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
-            <a href="mailto:care@kochaan.com" className="btn-gold">
-              care@kochaan.com
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="btn-gold">
+              {SUPPORT_EMAIL}
             </a>
             <Link href="/orders" className="btn-outline">
               Track an order

@@ -1,9 +1,17 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { clientKey, rateLimit } from "@/lib/rate-limit";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export async function POST(req: Request) {
+  if (!rateLimit(`newsletter:${clientKey(req)}`, 10, 10 * 60 * 1000)) {
+    return NextResponse.json(
+      { ok: false, message: "Too many attempts. Please wait a few minutes." },
+      { status: 429 },
+    );
+  }
+
   const body = (await req.json().catch(() => ({}))) as { email?: unknown };
   const email = String(body.email ?? "").trim().toLowerCase();
 

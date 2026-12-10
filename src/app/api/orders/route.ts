@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { Prisma } from "@prisma/client";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
+import { clientKey, rateLimit } from "@/lib/rate-limit";
 
 /**
  * What the tracking page actually renders — and nothing more. Guest lookup is
@@ -33,6 +34,15 @@ export async function GET(req: Request) {
       select: ORDER_SELECT,
     });
     return NextResponse.json({ orders });
+  }
+
+  // Guest lookup is email-only, so it doubles as an address probe. A cap per
+  // address keeps guessing (and reading someone else's totals) impractical.
+  if (!rateLimit(`orders:${clientKey(req)}`, 20, 10 * 60 * 1000)) {
+    return NextResponse.json(
+      { ok: false, message: "Too many lookups. Please wait a few minutes." },
+      { status: 429 },
+    );
   }
 
   const { searchParams } = new URL(req.url);
