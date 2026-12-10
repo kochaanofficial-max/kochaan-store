@@ -7,8 +7,10 @@ import Script from "next/script";
  * flag explicit for older accounts.
  */
 export function GoogleAnalytics() {
-  const id = process.env.NEXT_PUBLIC_GA_ID;
-  if (!id) return null;
+  const id = (process.env.NEXT_PUBLIC_GA_ID ?? "").trim();
+  // An unedited template value must not load: gtag would send hits to
+  // "placeholder" and every real hit would be lost.
+  if (!id || id.includes("placeholder")) return null;
 
   return (
     <>
