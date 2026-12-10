@@ -1,4 +1,13 @@
-import type { NextConfig } from "next";
+/**
+ * Plain .mjs config on purpose.
+ *
+ * Hostinger wraps the Next config in a generated TypeScript file that imports
+ * ours. On their build host the native SWC binary needs a newer glibc, so the
+ * TypeScript config loader falls back and fails ("Failed to load next.config").
+ * A JavaScript config needs no transpiling, so the build gets past that step.
+ *
+ * Keep this file free of TypeScript syntax (no `import type`, no annotations).
+ */
 
 /**
  * Baseline security headers for every response. The app is server-rendered on
@@ -20,7 +29,8 @@ const securityHeaders = [
   },
 ];
 
-const nextConfig: NextConfig = {
+/** @type {import("next").NextConfig} */
+const nextConfig = {
   // The Prisma client is patched by the OpenNext adapter so it can run in
   // workerd; keeping it (and its generated copy) out of the Next bundle is
   // what lets that patch apply.

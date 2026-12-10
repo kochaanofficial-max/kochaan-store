@@ -303,7 +303,7 @@ Agar `NEXT_PUBLIC_GA_ID` khali ho to tracking band rehti hai — koi script load
 
 ```bash
 cd "/Users/mac/Documents/Websites/Kochaan/kochaan-store"
-git add src prisma public/products scripts next.config.ts package.json package-lock.json README.md LIVE-GUIDE.md .env.example
+git add src prisma public/products scripts next.config.mjs package.json package-lock.json README.md LIVE-GUIDE.md .env.example
 git commit -m "KOCHAAN store: products, photos, GA4, stock reservation, security"
 git remote add origin https://github.com/AAPKA-USERNAME/kochaan-store.git
 git push -u origin main

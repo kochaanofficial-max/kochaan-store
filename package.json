@@ -6,7 +6,7 @@
     "postinstall": "node scripts/patch-opennext-windows.mjs",
     "predev": "node scripts/make-dev-schema.mjs && prisma generate --schema prisma/schema.dev.prisma",
     "dev": "next dev",
-    "build": "node scripts/clean-stale-next-config.mjs && prisma generate && next build && node scripts/standalone-fixups.mjs",
+    "build": "node scripts/clean-stale-next-config.mjs && prisma generate && next build --webpack && node scripts/standalone-fixups.mjs",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "db:push": "node scripts/make-dev-schema.mjs && prisma generate --schema prisma/schema.dev.prisma && prisma db push --schema prisma/schema.dev.prisma",
