@@ -50,6 +50,12 @@ const FAMILIES = [
   { label: "Extrait", href: "/shop?category=Extrait" },
 ];
 
+const GENDER_LINKS = [
+  { label: "For Women", href: "/shop?for=women" },
+  { label: "Unisex", href: "/shop?for=unisex" },
+  { label: "For Men", href: "/shop?for=men" },
+];
+
 /**
  * Reference layout: a thin shipping line, then the gold lockup on the left,
  * the house links beside it and the icon row on the right. The bar follows the
@@ -80,7 +86,11 @@ export function Navbar({
       key: "shop",
       label: "Shop",
       href: "/shop",
-      children: [{ label: "All fragrances", href: "/shop" }, ...FAMILIES],
+      children: [
+        { label: "All fragrances", href: "/shop" },
+        ...GENDER_LINKS,
+        ...FAMILIES,
+      ],
     },
     {
       key: "new",

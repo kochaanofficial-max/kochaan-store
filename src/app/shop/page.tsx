@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { ProductCard } from "@/components/ProductCard";
+import { GENDERS, slugsFor } from "@/lib/gender";
 
 const CATEGORIES = ["All", "Oud", "Rose", "Attar", "Extrait"] as const;
 
@@ -17,11 +18,15 @@ export const metadata = { title: "Shop the Collection" };
 export default async function ShopPage({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string; sort?: string }>;
+  searchParams: Promise<{ category?: string; sort?: string; for?: string }>;
 }) {
-  const { category = "All", sort = "featured" } = await searchParams;
+  const { category = "All", sort = "featured", for: forParam } = await searchParams;
 
-  const where = category !== "All" ? { category } : {};
+  const gender = GENDERS.find((g) => g.key === forParam);
+  const where = {
+    ...(category !== "All" ? { category } : {}),
+    ...(gender ? { slug: { in: slugsFor(gender.key) } } : {}),
+  };
   const orderBy =
     sort === "new"
       ? { createdAt: "desc" as const }
@@ -38,20 +43,35 @@ export default async function ShopPage({
     orderBy,
   });
 
+  const heading = gender ? gender.label : category === "All" ? "All fragrances" : category;
+
+  const href = (next: { category?: string; for?: string; sort?: string }) => {
+    const params = new URLSearchParams();
+    const c = next.category ?? category;
+    const f = next.for ?? gender?.key ?? "";
+    const s = next.sort ?? sort;
+    if (c !== "All") params.set("category", c);
+    if (f) params.set("for", f);
+    if (s !== "featured") params.set("sort", s);
+    const qs = params.toString();
+    return qs ? `/shop?${qs}` : "/shop";
+  };
+
   return (
     <main>
       <section className="border-b border-line bg-surface">
         <div className="mx-auto grid max-w-7xl gap-6 px-5 py-14 lg:grid-cols-[1fr_auto] lg:items-end lg:py-20">
           <div>
             <p className="eyebrow">The collection</p>
-            <h1 className="display-lg mt-6">
-              {category === "All" ? "All fragrances" : category}
-            </h1>
+            <h1 className="display-lg mt-6">{heading}</h1>
             <p className="lede mt-6 max-w-2xl">
               {products.length} composition{products.length === 1 ? "" : "s"} —
-              hand-filled, wax-sealed and numbered. {category === "All"
-                ? "Every family in the house, from smoky oud to petal-soft rose."
-                : `The ${category} family, classified by raw material.`}
+              hand-filled, wax-sealed and numbered.{" "}
+              {gender
+                ? `Made ${gender.label.toLowerCase()}, from smoky oud to petal-soft rose.`
+                : category === "All"
+                  ? "Every family in the house, from smoky oud to petal-soft rose."
+                  : `The ${category} family, classified by raw material.`}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-8">
@@ -66,26 +86,45 @@ export default async function ShopPage({
       </section>
 
       <div className="sticky-toolbar">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-8 gap-y-3 px-5 py-3.5">
-          <nav className="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <div className="mx-auto flex max-w-7xl flex-col gap-2.5 px-5 py-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
+            <nav className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <span className="font-mono text-[10px] tracking-[0.16em] text-faint uppercase">
+                Made for
+              </span>
+              {GENDERS.map((g) => (
+                <Link
+                  key={g.key}
+                  href={href({ for: g.key })}
+                  className={cnLink(gender?.key === g.key)}
+                >
+                  {g.label}
+                </Link>
+              ))}
+            </nav>
+            <nav className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              {SORTS.map((s) => (
+                <Link
+                  key={s.k}
+                  href={href({ sort: s.k })}
+                  className={cnLink(sort === s.k, true)}
+                >
+                  {s.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+          <nav className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line pt-2.5">
+            <span className="font-mono text-[10px] tracking-[0.16em] text-faint uppercase">
+              Family
+            </span>
             {CATEGORIES.map((c) => (
               <Link
                 key={c}
-                href={c === "All" ? "/shop" : `/shop?category=${c}`}
+                href={href({ category: c })}
                 className={cnLink(c === category)}
               >
                 {c}
-              </Link>
-            ))}
-          </nav>
-          <nav className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            {SORTS.map((s) => (
-              <Link
-                key={s.k}
-                href={`/shop?category=${category}&sort=${s.k}`}
-                className={cnLink(sort === s.k, true)}
-              >
-                {s.label}
               </Link>
             ))}
           </nav>
